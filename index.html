@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>rNodes</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="favicon.svg">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
@@ -26,8 +24,6 @@ body{font-family:'Inter',sans-serif;background:#141414;color:#ddd;overflow:hidde
 .main-row{flex:1;display:flex;flex-direction:column;overflow:hidden}
 .canvas-and-repo{flex:1;display:flex;overflow:hidden;min-height:0}
 .canvas-wrap{flex:1;position:relative;overflow:hidden;background:#141414}
-.canvas-wrap.canvas-drop-active::before{content:'';position:absolute;inset:0;border:2px dashed #e07b45;background:rgba(224,123,69,0.05);pointer-events:none;z-index:6;border-radius:0}
-.canvas-wrap.canvas-drop-active::after{content:'Drop to create Reference node';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:11px;font-weight:500;color:#e07b45;background:rgba(20,20,20,0.92);border:1px solid #3a2818;border-radius:8px;padding:8px 14px;pointer-events:none;z-index:7;letter-spacing:0.01em}
 
 /* PROMPT SHELF */
 .prompt-shelf{height:72px;flex-shrink:0;background:#161616;border-top:1px solid #222;display:flex;align-items:stretch;overflow:hidden}
@@ -77,9 +73,7 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .submenu-sub{font-size:9px;color:#555;font-weight:400;margin-left:auto;padding-left:8px}
 /* RIGHT REPO */
 .repo-panel{width:58px;flex-shrink:0;background:#191919;border-left:1px solid #222;display:flex;flex-direction:column;overflow:hidden}
-.repo-title{font-size:8px;color:#444;text-transform:uppercase;letter-spacing:0.08em;padding:10px 6px 6px;font-weight:600;text-align:center;border-bottom:1px solid #222;flex-shrink:0;display:flex;align-items:center;justify-content:center;gap:4px}
-.repo-save-all{background:transparent;border:1px solid #333;border-radius:3px;color:#666;font-size:9px;padding:1px 4px;cursor:pointer;line-height:1;font-family:inherit}
-.repo-save-all:hover{color:#aaa;border-color:#555}
+.repo-title{font-size:8px;color:#444;text-transform:uppercase;letter-spacing:0.08em;padding:10px 6px 6px;font-weight:600;text-align:center;border-bottom:1px solid #222;flex-shrink:0}
 .repo-list{flex:1;overflow-y:auto;padding:6px;display:flex;flex-direction:column;gap:5px}
 .repo-list::-webkit-scrollbar{width:2px}
 .repo-list::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:1px}
@@ -105,10 +99,10 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .lb-close{position:absolute;top:-14px;right:-14px;width:26px;height:26px;border-radius:50%;background:#222;border:1px solid #333;color:#777;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;transition:all 0.12s}
 .lb-close:hover{background:#2e2e2e;color:#ccc}
 /* NODES */
-.node{position:absolute;z-index:5;background:#1e1e1e;border:1.5px solid #2e2e2e;border-radius:9px;cursor:default;box-shadow:0 4px 20px rgba(0,0,0,0.6);transition:box-shadow 0.1s}
+.node{position:absolute;background:#1e1e1e;border:1.5px solid #2e2e2e;border-radius:9px;cursor:default;box-shadow:0 4px 20px rgba(0,0,0,0.6);transition:box-shadow 0.1s}
 .node.selected{box-shadow:0 0 0 2px #4a9fd4,0 4px 20px rgba(0,0,0,0.6)}
 .node.prompt{width:200px}.node.ref{width:200px}.node.lora{width:200px}
-.node.model-flux{width:300px}.node.model-nb{width:300px}.node.trainer{width:280px}
+.node.model-flux{width:300px}.node.model-nb{width:300px}.node.model-gpt{width:300px}.node.trainer{width:280px}
 .node-header{padding:5px 9px;border-bottom:1px solid #272727;display:flex;align-items:center;gap:6px;cursor:grab;border-radius:8px 8px 0 0}
 .node-header:active{cursor:grabbing}
 .node-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
@@ -169,7 +163,6 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .save-row{display:flex;justify-content:flex-end;margin-top:4px}
 .save-small{padding:2px 8px;background:transparent;border:1px solid #282828;border-radius:4px;font-size:9px;color:#555;cursor:pointer;font-family:'Inter',sans-serif}
 .save-small:hover{color:#999;border-color:#444}
-.save-small:disabled{opacity:0.35;cursor:not-allowed}
 .ref-upload{width:100%;aspect-ratio:1;background:#171717;border:1.5px dashed #2a2a2a;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;overflow:hidden;transition:border-color 0.12s}
 .ref-upload:hover{border-color:#3a3a3a}
 .ref-upload.drop-hover{border-color:#e07b45!important;background:#1e1208!important}
@@ -204,18 +197,13 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .node.batch .node-dot{background:#f0a030}.node.batch .node-header{background:#1e1000}
 .node.prompt .node-dot{background:#7c6af7}.node.prompt .node-header{background:#18162a}
 .node.model-flux .node-dot{background:#4a9fd4}.node.model-flux .node-header{background:#111922}
+.node.assistant{width:260px}.node.assistant .node-dot{background:#e0c25a}.node.assistant .node-header{background:#221d0b}
+.node.model-gpt .node-dot{background:#4fb39a}.node.model-gpt .node-header{background:#0e201b}
 .node.model-nb .node-dot{background:#e07b45}.node.model-nb .node-header{background:#1e1208}
 .node.ref .node-dot{background:#e07b45}.node.ref .node-header{background:#1e140d}
 .node.lora .node-dot{background:#c0a030}.node.lora .node-header{background:#1c1808}
 .node.trainer .node-dot{background:#9d5fd4}.node.trainer .node-header{background:#1a1026}
 
-/* CANVAS CONTEXT MENU */
-.canvas-ctx{position:fixed;z-index:8000;background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:4px;min-width:160px;box-shadow:0 8px 28px rgba(0,0,0,0.55);display:none}
-.canvas-ctx.open{display:block}
-.canvas-ctx-item{display:flex;align-items:center;gap:8px;width:100%;padding:6px 10px;border:none;border-radius:5px;background:transparent;color:#bbb;font-size:11px;font-family:'Inter',sans-serif;cursor:pointer;text-align:left}
-.canvas-ctx-item:hover{background:#2a2a2a;color:#fff}
-.canvas-ctx-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
-.canvas-ctx-sep{height:1px;background:#2a2a2a;margin:3px 6px}
 
 /* OPTIONS MENU */
 .options-wrap{position:relative}
@@ -232,12 +220,11 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .opt-subsection-title{font-size:8px;color:#444;text-transform:uppercase;letter-spacing:0.08em;font-weight:600;margin-bottom:8px}
 .opt-key-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
 .opt-key-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.opt-key-link{display:block;margin:-2px 0 8px 15px;font-size:9px;color:#555;text-decoration:none}.opt-key-link:hover{color:#999;text-decoration:underline}
 .opt-key-label{font-size:10px;color:#777;flex:1;white-space:nowrap}
 .opt-key-input{flex:1;padding:3px 6px;background:#141414;border:1px solid #2a2a2a;border-radius:4px;font-size:10px;font-family:monospace;color:#999;min-width:0}
 .opt-key-input:focus{outline:none;border-color:#3a3a3a;color:#ccc}
 .opt-key-input::placeholder{color:#303030}
-.opt-key-link{font-size:9px;color:#555;text-decoration:none;flex-shrink:0;padding:2px 4px;border-radius:3px;transition:color 0.12s,background 0.12s}
-.opt-key-link:hover{color:#aaa;background:#252525}
 
 /* ── SEED CONTROL ── */
 .seed-row{display:flex;align-items:center;gap:5px;margin-bottom:7px}
@@ -250,13 +237,48 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .seed-dice:hover{border-color:#444;color:#aaa}
 
 /* ── BATCH CONTROL ── */
-.batch-row{display:flex;align-items:center;gap:5px;margin-bottom:7px}
 .batch-lbl{font-size:9px;color:#555;font-weight:600;text-transform:uppercase;letter-spacing:0.06em;flex-shrink:0}
 .batch-count{width:36px;padding:3px 5px;background:#181818;border:1px solid #2a2a2a;border-radius:4px;font-size:10px;font-family:monospace;color:#999;text-align:center;user-select:text}
 .batch-count:focus{outline:none;border-color:#3a3a3a;color:#ccc}
 .batch-progress{font-size:9px;color:#444;font-family:monospace;margin-left:auto}
 
-/* ── QUEUE NODE (legacy restore only) ── */
+/* ── BATCH NODE ── */
+async function runBatch(id){
+  const conn=connections.find(c=>c.toNode===id&&c.toPort==='model-in');
+  if(!conn){setNodeStatus(id,'Wire a model node to model-in','err');return;}
+  const modelId=conn.fromNode;
+  const count=Math.max(1,Math.min(16,parseInt(document.getElementById(id+'-count')?.value||4)));
+  const seedMode=document.getElementById(id+'-seedmode')?.value||'increment';
+  const btn=document.getElementById(id+'-runbtn');btn.disabled=true;
+  setNodeStatus(id,'');
+  const progEl=document.getElementById(id+'-progress');
+
+  // get base seed from model node
+  const modelSeedInput=document.getElementById(modelId+'-seed');
+  const baseSeed=modelSeedInput?.value?parseInt(modelSeedInput.value):Math.floor(Math.random()*9999999999);
+
+  for(let i=0;i<count;i++){
+    if(progEl)progEl.textContent=`Run ${i+1} / ${count}`;
+    // set seed on model node
+    if(modelSeedInput){
+      if(seedMode==='increment')modelSeedInput.value=baseSeed+i;
+      else if(seedMode==='random')modelSeedInput.value=Math.floor(Math.random()*9999999999);
+      // fixed: leave as is
+    }
+    try{
+      await runModel(modelId);
+    }catch(e){
+      setNodeStatus(id,`Run ${i+1} failed`,'err');
+    }
+    // small pause between runs
+    await new Promise(r=>setTimeout(r,300));
+  }
+  if(progEl)progEl.textContent='';
+  setNodeStatus(id,`${count} runs complete ✓`,'ok');
+  btn.disabled=false;
+}
+
+/* ── QUEUE NODE ── */
 .node.queue-ctrl .node-dot{background:#3a9f6a}.node.queue-ctrl .node-header{background:#0e1e14}
 .queue-list{display:flex;flex-direction:column;gap:4px;margin-bottom:7px;max-height:160px;overflow-y:auto}
 .queue-item{display:flex;align-items:center;gap:6px;padding:4px 7px;background:#181818;border:1px solid #272727;border-radius:5px;font-size:10px;color:#666}
@@ -280,7 +302,6 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .queue-add-btn:hover{border-color:#3a9f6a;color:#4caf82}
 
 /* ── LLM EXPANDER NODE ── */
-.node.llm-expand .node-dot{background:#d47cc0}.node.llm-expand .node-header{background:#200e1e}
 .expand-preview{margin-top:6px;padding:6px 8px;background:#181818;border:1px solid #272727;border-radius:5px;font-size:10px;color:#999;line-height:1.5;min-height:40px;max-height:90px;overflow-y:auto;display:none}
 .expand-preview.has-content{display:block}
 .expand-run-btn{width:100%;padding:5px;background:#200e1e;border:1px solid #38143a;border-radius:6px;font-size:11px;font-weight:600;color:#d47cc0;cursor:pointer;font-family:'Inter',sans-serif;transition:all 0.12s;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px}
@@ -312,102 +333,15 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .variation-run-btn.loading .spin{display:block}
 .variation-run-btn.loading .vlbl{display:none}
 
-
-/* ── ASSISTANT NODE ── */
-.node.assistant{width:400px;background:transparent;border:none;box-shadow:none;padding:0}
-.node.assistant.selected{box-shadow:none}
-.node.assistant .node-body{display:none}
-.asst-float-toolbar{display:none;position:absolute;top:-38px;left:50%;transform:translateX(-50%);background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:4px 8px;gap:2px;align-items:center;z-index:30;box-shadow:0 4px 20px rgba(0,0,0,0.5);white-space:nowrap}
-.node.assistant.selected .asst-float-toolbar{display:flex}
-.asst-ftb-btn{width:28px;height:28px;border-radius:50%;background:transparent;border:none;color:#888;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.12s}
-.asst-ftb-btn:hover{background:#2a2a2a;color:#ddd}
-.asst-ftb-btn.danger:hover{background:#2a1515;color:#f06666}
-.asst-ftb-sep{width:1px;height:16px;background:#333;margin:0 2px}
-.asst-label{display:flex;align-items:center;gap:6px;padding:0 2px 8px;cursor:grab;user-select:none}
-.asst-label:active{cursor:grabbing}
-.asst-label-icon{color:#7eb8f7;display:flex;align-items:center}
-.asst-label-text{font-size:12px;font-weight:600;color:#e8e8e8;letter-spacing:-0.01em;flex:1}
-.asst-label .node-close{margin-left:auto;opacity:0.5}
-.asst-label .node-close:hover{opacity:1}
-.asst-card{background:#161616;border:1.5px solid #2a4a6e;border-radius:14px;padding:0;box-shadow:0 0 0 1px rgba(74,143,231,0.15),0 8px 32px rgba(0,0,0,0.45);transition:box-shadow 0.15s,border-color 0.15s;overflow:visible;position:relative}
-.asst-card .port.out{right:-7px;top:50%;transform:translateY(-50%)}
-.node.assistant.selected .asst-card{border-color:#4a8fe7;box-shadow:0 0 0 2px rgba(74,143,231,0.35),0 0 28px rgba(74,143,231,0.12),0 8px 32px rgba(0,0,0,0.5)}
-.asst-card-inner{display:flex;min-height:0}
-.asst-side{display:flex;flex-direction:column;gap:6px;padding:14px 0 14px 0;flex-shrink:0;min-width:0}
-.asst-ref-port{display:flex;align-items:center;position:relative;height:28px;padding-left:4px}
-.asst-ref-port .port-dot{position:relative;left:0;top:0;flex-shrink:0;border-color:#3a5a7a}
-.asst-ref-port .port-dot:hover,.asst-ref-port .port-dot.hover{border-color:#4a8fe7;background:#1a2a40}
-.asst-ref-tag{font-size:9px;font-weight:600;color:#5b9bd5;background:#152436;border:1px solid #1e3a55;border-radius:4px;padding:2px 6px;margin-left:6px;cursor:pointer;transition:all 0.12s;font-family:monospace}
-.asst-ref-tag:hover{background:#1e3450;color:#7eb8f7;border-color:#2a5080}
-.asst-ref-del{background:none;border:none;color:#333;cursor:pointer;font-size:11px;padding:0 2px;margin-left:2px;line-height:1}
-.asst-ref-del:hover{color:#888}
-.asst-body{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 12px 10px 4px}
-.asst-topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #252525}
-.asst-topbar-left,.asst-topbar-right{display:flex;align-items:center;gap:6px}
-.asst-img-badge{display:flex;align-items:center;gap:4px;font-size:9px;color:#666;background:#1a1a1a;border:1px solid #2a2a2a;border-radius:6px;padding:3px 7px}
-.asst-img-badge svg{opacity:0.7}
-.asst-img-count{color:#5b9bd5;font-weight:600;font-family:monospace}
-.asst-icon-btn{width:26px;height:26px;border-radius:6px;background:transparent;border:1px solid transparent;color:#666;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.12s}
-.asst-icon-btn:hover{background:#222;border-color:#333;color:#bbb}
-.asst-editor-wrap{position:relative;flex:1;min-height:120px}
-.asst-editor{min-height:120px;max-height:200px;overflow-y:auto;padding:10px 12px;background:#121212;border:1px solid #282828;border-radius:10px;font-size:12px;color:#d8d8d8;line-height:1.65;outline:none;user-select:text;white-space:pre-wrap;word-break:break-word}
-.asst-editor:empty::before{content:attr(data-placeholder);color:#404040;pointer-events:none}
-.asst-editor::-webkit-scrollbar{width:4px}
-.asst-editor::-webkit-scrollbar-thumb{background:#333;border-radius:2px}
-.asst-mention{display:inline;background:#1a3050;color:#6eb0f0;border:1px solid #2a5080;border-radius:4px;padding:1px 5px;font-size:11px;font-weight:600;font-family:monospace;margin:0 1px;cursor:default}
-.asst-sep{color:#5b9bd5;font-weight:700;margin:0 1px}
-.asst-footer{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid #252525;flex-wrap:wrap}
-.asst-model-select{padding:5px 8px;background:#121212;border:1px solid #2a2a2a;border-radius:8px;font-size:10px;font-family:'Inter',sans-serif;color:#aaa;cursor:pointer;appearance:none;min-width:110px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3E%3Cpath d='M1 2.5L4 5.5L7 2.5' stroke='%23555' stroke-width='1.2' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;padding-right:22px}
-.asst-model-select:focus{outline:none;border-color:#3a5a80;color:#ccc}
-.asst-settings-panel{display:none;margin-top:8px;padding:10px;background:#121212;border:1px solid #282828;border-radius:10px;gap:8px}
-.asst-settings-panel.open{display:grid;grid-template-columns:1fr 1fr}
-.asst-export-wrap{position:relative;margin-left:auto}
-.asst-export-btn{padding:5px 10px;background:#121212;border:1px solid #2a2a2a;border-radius:8px;font-size:10px;color:#888;cursor:pointer;font-family:'Inter',sans-serif;display:flex;align-items:center;gap:5px;transition:all 0.12s}
-.asst-export-btn:hover{background:#1e1e1e;color:#bbb;border-color:#3a3a3a}
-.asst-export-menu{position:absolute;bottom:calc(100% + 4px);right:0;background:#1e1e1e;border:1px solid #333;border-radius:8px;padding:4px;min-width:130px;display:none;z-index:40;box-shadow:0 6px 20px rgba(0,0,0,0.5)}
-.asst-export-menu.open{display:block}
-.asst-export-item{display:block;width:100%;padding:6px 10px;background:none;border:none;border-radius:5px;font-size:10px;color:#aaa;text-align:left;cursor:pointer;font-family:'Inter',sans-serif}
-.asst-export-item:hover{background:#2a2a2a;color:#fff}
-.asst-play-btn{width:36px;height:36px;border-radius:50%;background:#f0f0f0;border:none;color:#111;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all 0.12s;box-shadow:0 2px 8px rgba(0,0,0,0.3)}
-.asst-play-btn:hover{background:#fff;transform:scale(1.04)}
-.asst-play-btn:disabled{opacity:0.35;cursor:not-allowed;transform:none}
-.asst-play-btn.loading{background:#2a2a2a;color:#5b9bd5}
-.asst-play-btn .spin{width:14px;height:14px;border:2px solid rgba(91,155,213,0.25);border-top-color:#5b9bd5;border-radius:50%;animation:spin 0.7s linear infinite;display:none}
-.asst-play-btn.loading .spin{display:block}
-.asst-play-btn.loading svg{display:none}
-.node.assistant .port.out{border-color:#4a8fe7;background:#121820}
-.node.assistant .port.out:hover{border-color:#7eb8f7;background:#1a3050}
-.asst-out-badge{position:absolute;right:-22px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:5px;background:#1a1a1a;border:1px solid #333;color:#888;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none;font-family:monospace}
-.node.assistant .node-status{margin-top:6px;padding:0 2px;font-size:9px}
-.node.assistant .add-ref-port-btn{margin:4px 0 0 4px;font-size:8px;padding:4px 6px;border-color:#2a3a4a;color:#4a6a8a}
-.node.assistant .add-ref-port-btn:hover{border-color:#4a8fe7;color:#5b9bd5}
-.asst-add-ref{margin:2px 0 0 4px}
-/* Assistant expand modal */
-.asst-modal{position:fixed;inset:0;z-index:9500;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px)}
-.asst-modal.open{display:flex}
-.asst-modal-inner{width:min(640px,90vw);max-height:80vh;background:#161616;border:1.5px solid #4a8fe7;border-radius:14px;display:flex;flex-direction:column;box-shadow:0 0 40px rgba(74,143,231,0.15)}
-.asst-modal-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid #282828}
-.asst-modal-title{font-size:13px;font-weight:600;color:#e8e8e8;display:flex;align-items:center;gap:8px}
-.asst-modal-close{width:28px;height:28px;border-radius:50%;background:#222;border:1px solid #333;color:#888;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center}
-.asst-modal-close:hover{color:#ccc}
-.asst-modal-editor{flex:1;min-height:240px;margin:16px;padding:14px;background:#121212;border:1px solid #282828;border-radius:10px;font-size:13px;color:#ddd;line-height:1.7;outline:none;overflow-y:auto;user-select:text;white-space:pre-wrap}
-.asst-modal-foot{padding:12px 16px;border-top:1px solid #282828;display:flex;justify-content:flex-end;gap:8px}
-.asst-modal-btn{padding:6px 14px;border-radius:8px;font-size:11px;font-weight:500;cursor:pointer;font-family:'Inter',sans-serif;border:1px solid #333;background:#222;color:#aaa}
-.asst-modal-btn:hover{background:#2a2a2a;color:#ddd}
-.asst-modal-btn.primary{background:#f0f0f0;color:#111;border-color:#f0f0f0}
-.asst-modal-btn.primary:hover{background:#fff}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="topbar">
-    <div class="topbar-brand">rNodes</div>
+    <div class="topbar-brand" style="font-size:9px"><span style="margin:0;font-size:9px;font-weight:600;color:#555">r</span><span style="margin:0;font-size:9px;font-weight:400;color:#333">Nodes</span></div>
     <div class="tb-sep"></div>
     <button class="tb-btn" onclick="autoLayout()">Layout</button>
-    <button class="tb-btn" onclick="fitSelected()" title="Fit selection in view (or all nodes)">Fit</button>
     <div class="spacer"></div>
-    <button class="tb-btn" onclick="saveCanvasToFile()" title="Export canvas as JSON file">Save to file</button>
-    <div class="tb-sep"></div>
     <span class="zoom-label" id="zoom-label">100%</span>
     <button class="tb-btn" onclick="resetZoom()">Reset</button>
     <div class="tb-sep"></div>
@@ -417,9 +351,15 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
         <button class="opt-section-btn" id="keys-section-btn" onclick="toggleOptSection('keys')">Keys <span class="chevron">›</span></button>
         <div class="opt-subsection" id="keys-subsection">
           <div class="opt-subsection-title">API Keys</div>
-          <div class="opt-key-row"><div class="opt-key-dot" style="background:#4a9fd4"></div><span class="opt-key-label">Flux (BFL)</span><input class="opt-key-input" type="password" id="apikey-flux" placeholder="bfl_…" oninput="syncKeys()"><a class="opt-key-link" href="https://dashboard.bfl.ai/" target="_blank" rel="noopener" title="Get Flux key">get ↗</a></div>
-          <div class="opt-key-row"><div class="opt-key-dot" style="background:#4285f4"></div><span class="opt-key-label">Google AI Studio</span><input class="opt-key-input" type="password" id="apikey-nb" placeholder="AIza…" oninput="syncKeys()"><a class="opt-key-link" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" title="Get Google AI Studio key">get ↗</a></div>
-          <div class="opt-key-row"><div class="opt-key-dot" style="background:#ffffff"></div><span class="opt-key-label">Grok (LLM)</span><input class="opt-key-input" type="password" id="apikey-claude" placeholder="xai-…" oninput="syncKeys()"><a class="opt-key-link" href="https://console.x.ai/" target="_blank" rel="noopener" title="Get Grok key">get ↗</a></div>
+          <div style="font-size:9px;color:#555;line-height:1.4;margin-bottom:8px">Saved in this browser's localStorage as plain text. Don't use on shared computers.</div>
+          <div class="opt-key-row"><div class="opt-key-dot" style="background:#4a9fd4"></div><span class="opt-key-label">Flux (BFL)</span><input class="opt-key-input" type="password" id="apikey-flux" placeholder="bfl_…" oninput="syncKeys()"></div>
+          <a class="opt-key-link" href="https://dashboard.bfl.ai/api" target="_blank" rel="noopener">Get a BFL API key ↗</a>
+          <div class="opt-key-row"><div class="opt-key-dot" style="background:#e07b45"></div><span class="opt-key-label">Nano Banana</span><input class="opt-key-input" type="password" id="apikey-nb" placeholder="sk-…" oninput="syncKeys()"></div>
+          <a class="opt-key-link" href="https://nanobananapro.cloud" target="_blank" rel="noopener">Get a Nano Banana key ↗</a>
+          <div class="opt-key-row"><div class="opt-key-dot" style="background:#4fb39a"></div><span class="opt-key-label">OpenAI (ChatGPT)</span><input class="opt-key-input" type="password" id="apikey-openai" placeholder="sk-…" oninput="syncKeys()"></div>
+          <a class="opt-key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get an OpenAI key ↗</a>
+          <div class="opt-key-row"><div class="opt-key-dot" style="background:#ccc"></div><span class="opt-key-label">xAI (Grok)</span><input class="opt-key-input" type="password" id="apikey-grok" placeholder="xai-…" oninput="syncKeys()"></div>
+          <a class="opt-key-link" href="https://console.x.ai" target="_blank" rel="noopener">Get an xAI key ↗</a>
         </div>
       </div>
     </div>
@@ -434,15 +374,9 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
       <div class="world" id="world"><div id="nodes-layer"></div></div>
       <div class="node-panel" id="node-panel">
         <div class="panel-section">Nodes</div>
-        <div class="model-btn-wrap">
-          <div class="panel-btn">
-            <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2" stroke="#555" stroke-width="1.2"/><line x1="5" y1="7" x2="13" y2="7" stroke="#555" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="10" x2="10" y2="10" stroke="#555" stroke-width="1.2" stroke-linecap="round"/></svg>
-            <span class="panel-btn-label">Prompt</span>
-          </div>
-          <div class="model-submenu">
-            <div class="submenu-item" onclick="addNode('prompt')"><div class="submenu-dot" style="background:#7c6af7"></div>Prompt<span class="submenu-sub">text</span></div>
-            <div class="submenu-item" onclick="addNode('assistant')"><div class="submenu-dot" style="background:#5b9bd5"></div>Assistant<span class="submenu-sub">image → prompt</span></div>
-          </div>
+        <div class="panel-btn" onclick="addNode('prompt')">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2" stroke="#555" stroke-width="1.2"/><line x1="5" y1="7" x2="13" y2="7" stroke="#555" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="10" x2="10" y2="10" stroke="#555" stroke-width="1.2" stroke-linecap="round"/></svg>
+          <span class="panel-btn-label">Prompt</span>
         </div>
         <div class="model-btn-wrap">
           <div class="panel-btn">
@@ -451,7 +385,8 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
           </div>
           <div class="model-submenu">
             <div class="submenu-item" onclick="addNode('model-flux')"><div class="submenu-dot" style="background:#4a9fd4"></div>Flux<span class="submenu-sub">api.bfl.ai</span></div>
-            <div class="submenu-item" onclick="addNode('model-nb')"><div class="submenu-dot" style="background:#e07b45"></div>Nano Banana<span class="submenu-sub">ai.google.dev</span></div>
+            <div class="submenu-item" onclick="addNode('model-gpt')"><div class="submenu-dot" style="background:#4fb39a"></div>ChatGPT<span class="submenu-sub">api.openai.com</span></div>
+            <div class="submenu-item" onclick="addNode('model-nb')"><div class="submenu-dot" style="background:#e07b45"></div>Nano Banana<span class="submenu-sub">nanobananapro.cloud</span></div>
           </div>
         </div>
         <div class="panel-sep"></div>
@@ -459,15 +394,16 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
           <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="2" stroke="#555" stroke-width="1.2"/><circle cx="6.5" cy="6.5" r="1.5" stroke="#555" stroke-width="1.1"/><path d="M2 12l4-4 3 3 2-2 5 5" stroke="#555" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span class="panel-btn-label">Ref</span>
         </div>
-        <div class="panel-btn" onclick="addNode('lora')">
-          <svg viewBox="0 0 18 18" fill="none"><path d="M4 9a5 5 0 0 1 5-5" stroke="#555" stroke-width="1.2" stroke-linecap="round"/><path d="M14 9a5 5 0 0 1-5 5" stroke="#555" stroke-width="1.2" stroke-linecap="round"/><circle cx="9" cy="9" r="2" stroke="#555" stroke-width="1.2"/><line x1="3" y1="5" x2="5" y2="7" stroke="#555" stroke-width="1.1" stroke-linecap="round"/><line x1="13" y1="11" x2="15" y2="13" stroke="#555" stroke-width="1.1" stroke-linecap="round"/></svg>
-          <span class="panel-btn-label">LoRA</span>
-        </div>
         <div class="panel-btn" onclick="addNode('trainer')">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="14" rx="2" stroke="#555" stroke-width="1.2"/><path d="M6 13V8l3-4 3 4v5" stroke="#555" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="11" x2="12" y2="11" stroke="#555" stroke-width="1.2" stroke-linecap="round"/></svg>
           <span class="panel-btn-label">Train</span>
         </div>
         <div class="panel-sep"></div>
+        <!-- Batch -->
+        <div class="panel-btn" onclick="addNode('batch')" title="Batch runner">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="14" height="4" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="2" y="8" width="10" height="4" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="2" y="13" width="12" height="3" rx="1.5" stroke="#555" stroke-width="1.2" stroke-dasharray="3 2"/></svg>
+          <span class="panel-btn-label">Batch</span>
+        </div>
         <!-- Variation -->
         <div class="panel-btn" onclick="addNode('variation')" title="Variation">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="2" width="6" height="6" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="10" y="2" width="6" height="6" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="2" y="10" width="6" height="6" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="10" y="10" width="6" height="6" rx="1.5" stroke="#555" stroke-width="1.2"/></svg>
@@ -478,10 +414,21 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
           <svg viewBox="0 0 18 18" fill="none"><rect x="1" y="3" width="7" height="12" rx="1.5" stroke="#555" stroke-width="1.2"/><rect x="10" y="3" width="7" height="12" rx="1.5" stroke="#555" stroke-width="1.2"/><line x1="9" y1="3" x2="9" y2="15" stroke="#555" stroke-width="1" stroke-dasharray="2 2"/></svg>
           <span class="panel-btn-label">A/B</span>
         </div>
+        <!-- Assistant -->
+        <div class="panel-btn" onclick="addNode('assistant')" title="Assistant (LLM)">
+          <svg viewBox="0 0 18 18" fill="none"><path d="M3 4.5A1.5 1.5 0 014.5 3h9A1.5 1.5 0 0115 4.5v6a1.5 1.5 0 01-1.5 1.5H8l-3 3v-3H4.5A1.5 1.5 0 013 10.5v-6z" stroke="#555" stroke-width="1.2" stroke-linejoin="round"/><path d="M6.5 6.5h5M6.5 8.5h3" stroke="#555" stroke-width="1.1" stroke-linecap="round"/></svg>
+          <span class="panel-btn-label">Assistant</span>
+        </div>
+        <!-- Queue -->
+        <div class="panel-btn" onclick="addNode('queue-ctrl')" title="Queue">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="3" rx="1" stroke="#555" stroke-width="1.2"/><rect x="2" y="8" width="14" height="3" rx="1" stroke="#555" stroke-width="1.2"/><rect x="2" y="13" width="14" height="3" rx="1" stroke="#555" stroke-width="1.2"/></svg>
+          <span class="panel-btn-label">Queue</span>
+        </div>
+        <div class="panel-sep"></div>
       </div>
     </div>
     <div class="repo-panel" id="repo-panel">
-      <div class="repo-title">History<button class="repo-save-all" id="repo-save-all" onclick="saveRepoAll()" title="Save all history images">↓</button></div>
+      <div class="repo-title">History</div>
       <div class="repo-list" id="repo-list">
         <div class="repo-empty" id="repo-empty">Generated images appear here</div>
       </div>
@@ -500,21 +447,6 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 
   </div><!-- end main-row -->
 </div><!-- end app -->
-
-<!-- ASSISTANT EXPAND MODAL -->
-<div class="asst-modal" id="asst-modal" onclick="asstModalBackdrop(event)">
-  <div class="asst-modal-inner" onclick="event.stopPropagation()">
-    <div class="asst-modal-head">
-      <div class="asst-modal-title"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.2 3.6L12 5.8l-2.8 2.1.9 3.5L7 9.8 3.9 11.4l.9-3.5L2 5.8l3.8-1.2L7 1z" stroke="#7eb8f7" stroke-width="1" fill="none"/></svg><span id="asst-modal-title">Assistant</span></div>
-      <button class="asst-modal-close" onclick="closeAsstModal()">×</button>
-    </div>
-    <div class="asst-modal-editor" id="asst-modal-editor" contenteditable="true"></div>
-    <div class="asst-modal-foot">
-      <button class="asst-modal-btn" onclick="closeAsstModal()">Cancel</button>
-      <button class="asst-modal-btn primary" onclick="saveAsstModal()">Apply</button>
-    </div>
-  </div>
-</div>
 
 <!-- LIGHTBOX -->
 <div class="lightbox" id="lightbox" onclick="lbClickOutside(event)">
@@ -536,8 +468,6 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
   </div>
 </div>
 
-<div class="canvas-ctx" id="canvas-ctx"></div>
-
 <script>
 const wrap=document.getElementById('canvas-wrap');
 const world=document.getElementById('world');
@@ -547,81 +477,8 @@ const sCanvas=document.getElementById('select-canvas');
 const ctx=wcanvas.getContext('2d');
 const sCtx=sCanvas.getContext('2d');
 
-let nodes={},connections=[],nodeCount=0,assistantCount=0,zTop=10;
-let asstModalNodeId=null;
-let restoringCanvas=false;
-let canvasSaveTimer=null;
-const CANVAS_STORAGE_KEY='rnodes_canvas';
-const ASSET_DB_NAME='rnodes_images';
-const ASSET_DB_STORE='blobs';
-const ASSET_PREFIX='rnodes-asset:';
-let assetDbPromise=null;
-const assetBlobUrlCache={};
-function isAssetRef(v){return typeof v==='string'&&v.startsWith(ASSET_PREFIX);}
-function assetIdFromRef(ref){return ref.slice(ASSET_PREFIX.length);}
-function openAssetDB(){
-  if(assetDbPromise)return assetDbPromise;
-  assetDbPromise=new Promise((resolve,reject)=>{
-    if(!window.indexedDB){reject(new Error('IndexedDB unavailable'));return;}
-    const req=indexedDB.open(ASSET_DB_NAME,1);
-    req.onupgradeneeded=e=>{e.target.result.createObjectStore(ASSET_DB_STORE);};
-    req.onsuccess=()=>resolve(req.result);
-    req.onerror=()=>reject(req.error);
-  });
-  return assetDbPromise;
-}
-function dataUrlToBlob(dataUrl){
-  const[meta,b64]=dataUrl.split(',');
-  const mime=meta.match(/:(.*?);/)?.[1]||'image/png';
-  const bin=atob(b64);
-  const arr=new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-  return new Blob([arr],{type:mime});
-}
-async function storeDataUrlAsset(dataUrl){
-  if(!dataUrl?.startsWith('data:'))return dataUrl;
-  const id='img_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,9);
-  const blob=dataUrlToBlob(dataUrl);
-  const db=await openAssetDB();
-  await new Promise((res,rej)=>{
-    const tx=db.transaction(ASSET_DB_STORE,'readwrite');
-    tx.objectStore(ASSET_DB_STORE).put({blob,mime:blob.type,ts:Date.now()},id);
-    tx.oncomplete=()=>res();
-    tx.onerror=()=>rej(tx.error);
-  });
-  return ASSET_PREFIX+id;
-}
-async function resolveAssetUrl(refOrUrl){
-  if(!refOrUrl)return'';
-  if(!isAssetRef(refOrUrl))return refOrUrl;
-  const id=assetIdFromRef(refOrUrl);
-  if(assetBlobUrlCache[id])return assetBlobUrlCache[id];
-  const db=await openAssetDB();
-  const rec=await new Promise((res,rej)=>{
-    const tx=db.transaction(ASSET_DB_STORE,'readonly');
-    const req=tx.objectStore(ASSET_DB_STORE).get(id);
-    req.onsuccess=()=>res(req.result);
-    req.onerror=()=>rej(req.error);
-  });
-  if(!rec?.blob)return'';
-  const blob=rec.blob instanceof Blob?rec.blob:dataUrlToBlob('data:'+(rec.mime||'image/png')+';base64,'+(rec.data||''));
-  const url=URL.createObjectURL(blob);
-  assetBlobUrlCache[id]=url;
-  return url;
-}
-async function ensureImagePersisted(urlOrRef){
-  if(!urlOrRef)return null;
-  if(isAssetRef(urlOrRef))return urlOrRef;
-  if(urlOrRef.startsWith('data:'))return storeDataUrlAsset(urlOrRef);
-  return null;
-}
-function isPersistableImageSrc(src){return src&&(src.startsWith('data:')||src.startsWith('blob:')||isAssetRef(src));}
-function bringToFront(id){const el=document.getElementById(id);if(el){zTop++;el.style.zIndex=zTop;}}
+let nodes={},connections=[],nodeCount=0;
 let dragging=null,dragOffset={x:0,y:0};
-let dragStartPositions=null;
-const positionUndoStack=[];
-const positionRedoStack=[];
-const POSITION_UNDO_MAX=40;
 let wiringFrom=null,mouseWorld={x:0,y:0},mouseClient={x:0,y:0};
 let panning=false,panStart={x:0,y:0};
 let transform={x:0,y:0,scale:1};
@@ -631,46 +488,26 @@ let queuePorts={};       // nodeId -> [{portId}]
 let variationResults={}; // nodeId -> [url,...]
 let selectedNodes=new Set();
 let marquee=null;
-let selectedConnections=new Set();
-let canvasClickStart=null;
-let ctxMenuWorld=null;
 let repoImages=[];
 let shelfPrompts=[]; // [{id, text, neg}]
-async function imageSrcToDataUrl(src){
-  if(!src)return'';
-  if(src.startsWith('data:'))return src;
-  if(isAssetRef(src))src=await resolveAssetUrl(src);
-  if(src.startsWith('blob:')||src.startsWith('http')){
-    const r=await fetch(src);
-    const blob=await r.blob();
-    return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob);});
-  }
-  return src;
-}
-async function imageSrcForGrok(src){
-  if(!src)return'';
-  if(src.startsWith('http://')||src.startsWith('https://'))return src;
-  return imageSrcToDataUrl(src);
-}
+// Load persisted history from localStorage
+(function(){
+  try{
+    const saved=localStorage.getItem('cebra_history');
+    if(saved){repoImages=JSON.parse(saved)||[];}
+  }catch(e){repoImages=[];}
+})();
 let repoDragUrl=null;
 let marqueeStart=null;
 
-const FLUX_MODELS={'flux-2-pro':{label:'FLUX 2 Pro',lora:false},'flux-2-dev':{label:'FLUX 2 Dev',lora:true},'flux-pro-1.1':{label:'FLUX 1.1 Pro',lora:false},'flux-pro-1.1-ultra':{label:'FLUX 1.1 Ultra',lora:false},'flux-pro':{label:'FLUX 1 Pro',lora:false},'flux-dev':{label:'FLUX 1 Dev',lora:true}};
-const NB_MODELS={'gemini-3.1-flash-image':'Nano Banana 2','gemini-3-pro-image':'Nano Banana Pro','gemini-2.5-flash-image':'Nano Banana'};
-async function urlToGeminiInlinePart(url){
-  if(url.startsWith('data:')){const[meta,b64]=url.split(',');return{inline_data:{mime_type:meta.match(/:(.*?);/)?.[1]||'image/jpeg',data:b64}};}
-  if(url.startsWith('blob:')||url.startsWith('http')||isAssetRef(url)){try{const src=isAssetRef(url)?await resolveAssetUrl(url):url;const resp=await fetch(src);if(!resp.ok)return null;const blob=await resp.blob();const dataUrl=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(blob);});return urlToGeminiInlinePart(dataUrl);}catch(e){return null;}}
-  return null;
-}
+const FLUX_MODELS={'flux-2-pro':{label:'FLUX 2 Pro',lora:false},'flux-2-dev':{label:'FLUX 2 Dev',lora:false},'flux-pro-1.1':{label:'FLUX 1.1 Pro',lora:false},'flux-pro-1.1-ultra':{label:'FLUX 1.1 Ultra',lora:true},'flux-pro':{label:'FLUX 1 Pro',lora:true},'flux-dev':{label:'FLUX 1 Dev',lora:false}};
+const GPT_MODELS={'gpt-image-1':'GPT Image 1','gpt-image-1-mini':'GPT Image 1 mini'};
+const GPT_SIZE={'1:1':'1024x1024','16:9':'1536x1024','4:3':'1536x1024','3:2':'1536x1024','9:16':'1024x1536'};
+const NB_MODELS={'nano-banana-pro':'Nano Banana Pro','nano-banana-pro-vip':'Nano Banana Pro VIP','nano-banana':'Nano Banana 2','nano-banana-fast':'Nano Banana','nano-banana-vip':'Nano Banana VIP'};
 const RATIO_AR={'1:1':[1,1],'16:9':[16,9],'9:16':[9,16],'4:3':[4,3],'3:2':[3,2]};
 const RATIO_WH={'1:1':[1024,1024],'16:9':[1344,768],'9:16':[768,1344],'4:3':[1152,896],'3:2':[1216,832]};
 
-function applyTransform(){world.style.transform=`translate(${transform.x}px,${transform.y}px) scale(${transform.scale})`;document.getElementById('zoom-label').textContent=Math.round(transform.scale*100)+'%';drawBg();drawWires();if(!restoringCanvas)scheduleCanvasSave();}
-function setSaveLabel(mode,msg){
-  if(mode==='err'&&msg)console.warn('Canvas save:',msg);
-}
-function scheduleCanvasSave(){if(restoringCanvas)return;clearTimeout(canvasSaveTimer);canvasSaveTimer=setTimeout(saveCanvas,400);}
-function saveCanvasNow(){if(restoringCanvas)return;clearTimeout(canvasSaveTimer);saveCanvas();}
+function applyTransform(){world.style.transform=`translate(${transform.x}px,${transform.y}px) scale(${transform.scale})`;document.getElementById('zoom-label').textContent=Math.round(transform.scale*100)+'%';drawBg();drawWires();}
 function resetZoom(){transform={x:0,y:0,scale:1};applyTransform();}
 function clientToWorld(cx,cy){const r=wrap.getBoundingClientRect();return{x:(cx-r.left-transform.x)/transform.scale,y:(cy-r.top-transform.y)/transform.scale};}
 function worldToClient(wx,wy){const r=wrap.getBoundingClientRect();return{x:wx*transform.scale+transform.x+r.left,y:wy*transform.scale+transform.y+r.top};}
@@ -685,150 +522,16 @@ wrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&lastPinch){const 
 wrap.addEventListener('touchend',()=>{lastPinch=null;},{passive:true});
 function ptd(e){const dx=e.touches[0].clientX-e.touches[1].clientX,dy=e.touches[0].clientY-e.touches[1].clientY;return Math.sqrt(dx*dx+dy*dy);}
 
-function connKey(c){return `${c.fromNode}|${c.fromPort}|${c.toNode}|${c.toPort}`;}
-function clearConnectionSelection(){selectedConnections.clear();drawWires();}
-function findConnectionAt(mx,my,hitDist=12){
-  let hit=null;
-  connections.forEach(c=>{
-    const from=getPortScreenPos(c.fromNode,c.fromPort,'out');
-    const to=getPortScreenPos(c.toNode,c.toPort,'in');
-    if(!from||!to)return;
-    const d=distToBez(mx,my,from,to);
-    if(d<hitDist&&(!hit||d<hit.d))hit={conn:c,d};
-  });
-  return hit?.conn||null;
-}
-function selectConnection(c,additive){
-  const k=connKey(c);
-  if(!additive){
-    clearConnectionSelection();
-    clearSelection();
-  }
-  if(selectedConnections.has(k))selectedConnections.delete(k);
-  else selectedConnections.add(k);
-  drawWires();
-}
-function deleteSelectedConnections(){
-  if(!selectedConnections.size)return;
-  connections=connections.filter(c=>!selectedConnections.has(connKey(c)));
-  selectedConnections.clear();
-  drawWires();
-  saveCanvasNow();
-  flashSaveHint('Connections deleted');
-}
-function bezierPoint(a,b,t){
-  const dx=Math.max(60,Math.abs(b.x-a.x)*0.5);
-  return{x:cbez(a.x,a.x+dx,b.x-dx,b.x,t),y:cbez(a.y,a.y,b.y,b.y,t)};
-}
-function wireIntersectsMarquee(c,mx1,my1,mx2,my2){
-  const from=getPortScreenPos(c.fromNode,c.fromPort,'out');
-  const to=getPortScreenPos(c.toNode,c.toPort,'in');
-  if(!from||!to)return false;
-  for(let t=0;t<=1;t+=0.2){
-    const p=bezierPoint(from,to,t);
-    if(p.x>=mx1&&p.x<=mx2&&p.y>=my1&&p.y<=my2)return true;
-  }
-  return false;
-}
-function selectWiresInMarquee(){
-  if(!marquee)return;
-  const mx1=Math.min(marquee.x,marquee.x+marquee.w),mx2=Math.max(marquee.x,marquee.x+marquee.w);
-  const my1=Math.min(marquee.y,marquee.y+marquee.h),my2=Math.max(marquee.y,marquee.y+marquee.h);
-  connections.forEach(c=>{if(wireIntersectsMarquee(c,mx1,my1,mx2,my2))selectedConnections.add(connKey(c));});
-  drawWires();
-}
-function fitSelected(){
-  const ids=selectedNodes.size?[...selectedNodes]:Object.keys(nodes);
-  if(!ids.length)return;
-  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
-  ids.forEach(id=>{
-    const el=document.getElementById(id);if(!el||!nodes[id])return;
-    minX=Math.min(minX,nodes[id].x);minY=Math.min(minY,nodes[id].y);
-    maxX=Math.max(maxX,nodes[id].x+el.offsetWidth);maxY=Math.max(maxY,nodes[id].y+el.offsetHeight);
-  });
-  if(!isFinite(minX))return;
-  const pad=70,cw=wrap.clientWidth,ch=wrap.clientHeight;
-  const bw=Math.max(maxX-minX+pad*2,120),bh=Math.max(maxY-minY+pad*2,120);
-  const scale=Math.min(3,Math.max(0.12,Math.min(cw/bw,ch/bh)));
-  transform.scale=scale;
-  transform.x=(cw-bw*scale)/2+(pad-minX)*scale;
-  transform.y=(ch-bh*scale)/2+(pad-minY)*scale;
-  applyTransform();
-  flashSaveHint('Fit view');
-}
-function sanitizeFilename(name){
-  return name.replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').replace(/\.+$/,'').trim()||'rnodes-canvas';
-}
-async function saveCanvasToFile(){
-  const state=serializeCanvasState(buildCanvasState());
-  const json=JSON.stringify(state,null,2);
-  const defaultName='rnodes-'+new Date().toISOString().slice(0,10)+'.json';
-  if(window.showSaveFilePicker){
-    try{
-      const handle=await window.showSaveFilePicker({
-        suggestedName:defaultName,
-        types:[{description:'rNodes canvas',accept:{'application/json':['.json']}}]
-      });
-      const w=await handle.createWritable();
-      await w.write(json);
-      await w.close();
-      return;
-    }catch(e){if(e?.name==='AbortError')return;}
-  }
-  const input=prompt('Save as filename:',defaultName);
-  if(input===null)return;
-  let name=sanitizeFilename(input);
-  if(!name.toLowerCase().endsWith('.json'))name+='.json';
-  const blob=new Blob([json],{type:'application/json'});
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=name;
-  a.click();
-  URL.revokeObjectURL(a.href);
-}
-const CTX_NODE_TYPES=[
-  {type:'prompt',label:'Prompt',color:'#7c6af7'},
-  {type:'assistant',label:'Assistant',color:'#5b9bd5'},
-  {type:'model-flux',label:'Flux',color:'#4a9fd4'},
-  {type:'model-nb',label:'Nano Banana',color:'#e07b45'},
-  {type:'ref',label:'Reference',color:'#e07b45'},
-  {type:'lora',label:'LoRA',color:'#c0a030'},
-  {type:'trainer',label:'LoRA Trainer',color:'#9d5fd4'},
-  {type:'variation',label:'Variation',color:'#f0a030'},
-  {type:'ab-split',label:'A/B Split',color:'#70b870'}
-];
-function hideCanvasContextMenu(){document.getElementById('canvas-ctx')?.classList.remove('open');}
-function showCanvasContextMenu(cx,cy){
-  const menu=document.getElementById('canvas-ctx');if(!menu)return;
-  menu.style.left=Math.min(cx,window.innerWidth-180)+'px';
-  menu.style.top=Math.min(cy,window.innerHeight-320)+'px';
-  menu.classList.add('open');
-}
-function addNodeFromContext(type){
-  hideCanvasContextMenu();
-  if(!ctxMenuWorld)return;
-  const id=addNode(type,ctxMenuWorld.x-80,ctxMenuWorld.y-40);
-  clearSelection();clearConnectionSelection();selectNode(id);
-}
-function initCanvasContextMenu(){
-  const menu=document.getElementById('canvas-ctx');
-  if(!menu)return;
-  menu.innerHTML='<div class="canvas-ctx-item" style="font-size:9px;color:#555;padding:4px 10px;cursor:default;pointer-events:none">Add node</div><div class="canvas-ctx-sep"></div>'+
-    CTX_NODE_TYPES.map(t=>`<button type="button" class="canvas-ctx-item" data-type="${t.type}"><span class="canvas-ctx-dot" style="background:${t.color}"></span>${t.label}</button>`).join('');
-  menu.querySelectorAll('.canvas-ctx-item[data-type]').forEach(btn=>{
-    btn.addEventListener('click',e=>{e.stopPropagation();addNodeFromContext(btn.dataset.type);});
-  });
-}
-initCanvasContextMenu();
+function connScreenPts(c,step){const from=getPortScreenPos(c.fromNode,c.fromPort,'out');const to=getPortScreenPos(c.toNode,c.toPort,'in');if(!from||!to)return null;const dx=Math.max(60,Math.abs(to.x-from.x)*0.5);const pts=[];for(let t=0;t<=1.0001;t+=step){pts.push({x:cbez(from.x,from.x+dx,to.x-dx,to.x,t),y:cbez(from.y,from.y,to.y,to.y,t)});}return pts;}
+function wireAt(mx,my,hit){hit=hit||8;let best=null;for(const c of connections){const from=getPortScreenPos(c.fromNode,c.fromPort,'out');const to=getPortScreenPos(c.toNode,c.toPort,'in');if(!from||!to)continue;const d=distToBez(mx,my,from,to);if(d<hit&&(!best||d<best.d))best={c,d};}return best?best.c:null;}
 function distToBez(px,py,a,b){const dx=Math.max(60,Math.abs(b.x-a.x)*0.5);let minD=Infinity;for(let t=0;t<=1;t+=0.03){const bx=cbez(a.x,a.x+dx,b.x-dx,b.x,t);const by=cbez(a.y,a.y,b.y,b.y,t);const d=Math.sqrt((px-bx)**2+(py-by)**2);if(d<minD)minD=d;}return minD;}
 function cbez(p0,p1,p2,p3,t){const u=1-t;return u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3;}
-function flashCut(x,y){sCtx.save();sCtx.strokeStyle='#f05555';sCtx.lineWidth=2;sCtx.beginPath();sCtx.moveTo(x-8,y-8);sCtx.lineTo(x+8,y+8);sCtx.moveTo(x+8,y-8);sCtx.lineTo(x-8,y+8);sCtx.stroke();sCtx.restore();setTimeout(()=>drawMarquee(),200);}
 
-function clearSelection(){selectedNodes.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('selected');});selectedNodes.clear();updateAllAssistantToolbars();if(selectedConnections.size){selectedConnections.clear();drawWires();}}
-function selectNode(id){selectedNodes.add(id);const el=document.getElementById(id);if(el)el.classList.add('selected');updateAllAssistantToolbars();}
-function updateAllAssistantToolbars(){document.querySelectorAll('.node.assistant').forEach(el=>{const tb=el.querySelector('.asst-float-toolbar');if(tb)tb.style.display=selectedNodes.has(el.id)?'flex':'none';});}
+const selectedConns=new Set();
+function clearSelection(){selectedConns.clear();selectedNodes.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('selected');});selectedNodes.clear();}
+function selectNode(id){selectedNodes.add(id);const el=document.getElementById(id);if(el)el.classList.add('selected');}
 function drawMarquee(){sCtx.clearRect(0,0,sCanvas.width,sCanvas.height);if(!marquee)return;sCtx.save();sCtx.strokeStyle='rgba(74,159,212,0.7)';sCtx.lineWidth=1;sCtx.setLineDash([4,3]);sCtx.fillStyle='rgba(74,159,212,0.06)';const{x,y,w,h}=marquee;sCtx.fillRect(x,y,w,h);sCtx.strokeRect(x,y,w,h);sCtx.restore();}
-function applyMarqueeSelect(){if(!marquee)return;const wr=wrap.getBoundingClientRect();const mx1=Math.min(marquee.x,marquee.x+marquee.w),mx2=Math.max(marquee.x,marquee.x+marquee.w),my1=Math.min(marquee.y,marquee.y+marquee.h),my2=Math.max(marquee.y,marquee.y+marquee.h);Object.entries(nodes).forEach(([id,n])=>{const sc=worldToClient(n.x,n.y);const el=document.getElementById(id);const nw=el?el.offsetWidth*transform.scale:0,nh=el?el.offsetHeight*transform.scale:0;const nx1=sc.x-wr.left,ny1=sc.y-wr.top,nx2=nx1+nw,ny2=ny1+nh;if(nx1<mx2&&nx2>mx1&&ny1<my2&&ny2>my1)selectNode(id);});selectWiresInMarquee();}
+function applyMarqueeSelect(){if(!marquee)return;const wr=wrap.getBoundingClientRect();const mx1=Math.min(marquee.x,marquee.x+marquee.w),mx2=Math.max(marquee.x,marquee.x+marquee.w),my1=Math.min(marquee.y,marquee.y+marquee.h),my2=Math.max(marquee.y,marquee.y+marquee.h);clearSelection();connections.forEach(c=>{const pts=connScreenPts(c,0.03);if(pts&&pts.some(q=>q.x>=mx1&&q.x<=mx2&&q.y>=my1&&q.y<=my2))selectedConns.add(c);});drawWires();Object.entries(nodes).forEach(([id,n])=>{const sc=worldToClient(n.x,n.y);const el=document.getElementById(id);const nw=el?el.offsetWidth*transform.scale:0,nh=el?el.offsetHeight*transform.scale:0;const nx1=sc.x-wr.left,ny1=sc.y-wr.top,nx2=nx1+nw,ny2=ny1+nh;if(nx1<mx2&&nx2>mx1&&ny1<my2&&ny2>my1)selectNode(id);});}
 
 window.addEventListener('keydown',e=>{
   // Lightbox keyboard nav
@@ -838,36 +541,19 @@ window.addEventListener('keydown',e=>{
     else if(e.key==='ArrowRight'){e.preventDefault();lbNav(1);}
     else if(e.key==='Escape'){e.preventDefault();closeLightbox();}
     return;
-  }
-  const ae=document.activeElement;
-  const typing=ae&&(ae.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(ae.tagName));
-  if((e.ctrlKey||e.metaKey)&&!typing){
-    if(e.key==='z'&&!e.shiftKey){e.preventDefault();undoPositions();return;}
-    if(e.key==='y'||(e.key==='z'&&e.shiftKey)){e.preventDefault();redoPositions();return;}
-  }
-  if((e.key==='Delete'||e.key==='Backspace')&&!typing){
-    if(selectedConnections.size){e.preventDefault();deleteSelectedConnections();return;}
-    if(selectedNodes.size>0){e.preventDefault();selectedNodes.forEach(id=>removeNode(id));selectedNodes.clear();}
-  }
-  if(e.key==='Escape'){clearSelection();clearConnectionSelection();hideCanvasContextMenu();}
-});
+  }if((e.key==='Delete'||e.key==='Backspace')&&(selectedNodes.size>0||selectedConns.size>0)){if(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;e.preventDefault();if(selectedConns.size){connections=connections.filter(c=>!selectedConns.has(c));selectedConns.clear();}selectedNodes.forEach(id=>removeNode(id));selectedNodes.clear();drawWires();}if(e.key==='Escape'){clearSelection();drawWires();}});
 
-async function addToRepo(url){
-  if(!url)return;
+function addToRepo(url){
   const id=Date.now();
-  let displayUrl=url,assetRef=null;
-  if(isAssetRef(url)){assetRef=url;displayUrl=await resolveAssetUrl(url);}
-  else if(url.startsWith('data:')){
-    try{assetRef=await storeDataUrlAsset(url);displayUrl=await resolveAssetUrl(assetRef);}
-    catch(e){displayUrl=url;}
-  }else if(url.startsWith('blob:')){
-    const dataUrl=await imageSrcToDataUrl(url);
-    try{assetRef=await storeDataUrlAsset(dataUrl);displayUrl=await resolveAssetUrl(assetRef);}
-    catch(e){displayUrl=dataUrl;}
-  }
-  repoImages.unshift({id,url:displayUrl,assetRef});
-  persistRepo();
+  const item={id,url};
+  repoImages.unshift(item);
+  const big=url.startsWith('data:')&&url.length>400000;
+  if(!big)persistRepo();
   renderRepo();
+  // embed a compressed copy so the image survives CDN link expiry / fits in storage
+  if(!url.startsWith('data:')||big){
+    toDataUrl(url,1280,0.85).then(du=>{if(du&&repoImages.includes(item)){item.url=du;renderRepo();}persistRepo();});
+  }
 }
 function removeFromRepo(id){
   repoImages=repoImages.filter(r=>r.id!==id);
@@ -883,88 +569,45 @@ function renderRepo(){const list=document.getElementById('repo-list');if(repoIma
 function clearRepoDrop(){document.querySelectorAll('.ref-upload.drop-hover,.trainer-drop-zone.repo-hover').forEach(el=>{el.classList.remove('drop-hover','repo-hover');});}
 document.addEventListener('dragover',e=>{if(!repoDragUrl)return;e.preventDefault();clearRepoDrop();const el=document.elementFromPoint(e.clientX,e.clientY);const refUp=el?.closest('.ref-upload');const trDz=el?.closest('.trainer-drop-zone');if(refUp)refUp.classList.add('drop-hover');if(trDz)trDz.classList.add('repo-hover');});
 document.addEventListener('drop',e=>{if(!repoDragUrl)return;e.preventDefault();const el=document.elementFromPoint(e.clientX,e.clientY);const refUp=el?.closest('.ref-upload');const trDz=el?.closest('.trainer-drop-zone');if(refUp){const nodeId=refUp.closest('.node')?.id;if(nodeId)loadRefFromUrl(nodeId,repoDragUrl);}if(trDz){const nodeId=trDz.closest('.node')?.id;if(nodeId)addTrainerImageFromUrl(nodeId,repoDragUrl);}clearRepoDrop();repoDragUrl=null;});
-async function loadRefFromUrl(nodeId,urlOrRef){
-  if(!urlOrRef)return;
-  let displayUrl=urlOrRef;
-  const n=nodes[nodeId];
-  if(isAssetRef(urlOrRef)){
-    displayUrl=await resolveAssetUrl(urlOrRef);
-    if(n)n.assetRef=urlOrRef;
-  }else if(urlOrRef.startsWith('data:')){
-    try{
-      const ref=await storeDataUrlAsset(urlOrRef);
-      if(n){n.assetRef=ref;delete n.httpImageUrl;}
-      displayUrl=await resolveAssetUrl(ref);
-    }catch(e){
-      displayUrl=urlOrRef;
-      if(n){delete n.assetRef;n.legacyImageUrl=urlOrRef;}
-    }
-  }else if(urlOrRef.startsWith('http')){
-    if(n){delete n.assetRef;n.httpImageUrl=urlOrRef;}
-  }
-  const img=document.getElementById(nodeId+'-img');
-  if(img){img.src=displayUrl;img.style.display='block';const ph=document.querySelector(`#${nodeId} .uph`);if(ph)ph.style.display='none';}
-  if(!restoringCanvas)scheduleCanvasSave();
-}
-function loadRefFile(nodeId,file){if(!file||!file.type.startsWith('image/'))return;const reader=new FileReader();reader.onload=ev=>loadRefFromUrl(nodeId,ev.target.result);reader.readAsDataURL(file);}
-function hasImageFiles(dt){if(!dt)return false;if(dt.files?.length)return[...dt.files].some(f=>f.type.startsWith('image/'));return[...dt.items].some(it=>it.kind==='file'&&it.type.startsWith('image/'));}
-function getImageFiles(dt){return[...dt.files].filter(f=>f.type.startsWith('image/'));}
-function setCanvasDropActive(on){wrap.classList.toggle('canvas-drop-active',!!on);}
-function createRefNodeAt(wx,wy,imageUrl){const nid=addNode('ref',wx,wy);setTimeout(()=>loadRefFromUrl(nid,imageUrl),40);selectNode(nid);return nid;}
-function dropImagesOnCanvas(files,wPos){files.forEach((file,i)=>{const reader=new FileReader();reader.onload=ev=>createRefNodeAt(wPos.x-100+i*36,wPos.y-90+i*36,ev.target.result);reader.readAsDataURL(file);});}
-function isCanvasImageDrop(e){
-  const t=e.target;
-  if(t?.closest?.('.ref-upload')||t?.closest?.('.trainer-drop-zone')||t?.closest?.('.prompt-shelf')||t?.closest?.('.repo-panel'))return false;
-  if(hasImageFiles(e.dataTransfer))return true;
-  if(repoDragUrl)return true;
-  return false;
-}
+function loadRefFromUrl(nodeId,url){const img=document.getElementById(nodeId+'-img');if(img){img.src=url;img.style.display='block';const ph=document.querySelector(`#${nodeId} .uph`);if(ph)ph.style.display='none';}}
 function addTrainerImageFromUrl(nodeId,url){if(!trainerImages[nodeId])trainerImages[nodeId]=[];const id=Date.now()+'_r';trainerImages[nodeId].push({id,name:'repo_'+id+'.png',dataUrl:url});renderTrainerThumbs(nodeId);}
 
 function checkAddRefHover(cx,cy){document.querySelectorAll('.add-ref-port-btn').forEach(btn=>{if(!wiringFrom){btn.classList.remove('wire-hover');return;}const r=btn.getBoundingClientRect();btn.classList.toggle('wire-hover',cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom);});}
 function getHoveredAddRefBtn(cx,cy){let found=null;document.querySelectorAll('.add-ref-port-btn').forEach(btn=>{const r=btn.getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom)found=btn;});return found;}
 
-function addNode(type,wx,wy,opts){
-  opts=opts||{};
-  const id=opts.id||('n'+(++nodeCount));
-  if(opts.id){const num=parseInt(opts.id.replace('n',''),10);if(!isNaN(num))nodeCount=Math.max(nodeCount,num);}
-  else nodeCount=Math.max(nodeCount,parseInt(id.replace('n',''),10)||0);
-  if(wx===undefined){const r=wrap.getBoundingClientRect();const cw=clientToWorld(r.left+r.width/2,r.top+r.height/3);const off=(nodeCount%6)*36;wx=cw.x-100+off;wy=cw.y-60+off;}
+function addNode(type,wx,wy){
+  const id='n'+(++nodeCount);
+  if(wx===undefined){wx=80+Math.random()*160;wy=50+Math.random()*120;}
   const el=document.createElement('div');el.className=`node ${type}`;el.id=id;
   el.style.left=wx+'px';el.style.top=wy+'px';
-  if(type==='trainer'&&!opts.restore)trainerImages[id]=[];
-  if(type==='model-flux'||type==='model-nb'||type==='ab-split'||type==='assistant')modelRefPorts[id]=[];
-  if(type==='queue-ctrl'&&!opts.restore)queuePorts[id]=[];
-  if(type==='variation'&&!opts.restore)variationResults[id]=[];
+  if(type==='trainer')trainerImages[id]=[];
+  if(type==='model-flux'||type==='model-nb'||type==='model-gpt'||type==='ab-split'||type==='assistant')modelRefPorts[id]=[];
+  if(type==='queue-ctrl')queuePorts[id]=[];
+  if(type==='batch'){}
+  if(type==='variation')variationResults[id]=[];
   el.innerHTML=nodeHTML(type,id);
   nodesLayer.appendChild(el);
-  const nodeState={type,el,x:wx,y:wy,resultUrl:null,seedLocked:false};
-  if(type==='assistant'){
-    if(opts.asstNum!=null){assistantCount=Math.max(assistantCount,opts.asstNum);nodeState.asstNum=opts.asstNum;}
-    else{assistantCount++;nodeState.asstNum=assistantCount;}
-  }
-  nodes[id]=nodeState;
+  nodes[id]={type,el,x:wx,y:wy,resultUrl:null,seedLocked:false};
   bindNodeEvents(id,el);
-  el.addEventListener('mousedown',()=>bringToFront(id),true);
-  if(type==='model-flux'||type==='model-nb')updateOutputRatio(id,'1:1');
-  if(type==='variation'&&!opts.restore)renderVariationGrid(id);
-  if(type==='assistant'&&!opts.restore)renderRefPorts(id);
+  if(type==='model-flux'||type==='model-nb'||type==='model-gpt')updateOutputRatio(id,'1:1');
+  if(type==='variation')renderVariationGrid(id);
+  if(type==='assistant')onAssistantLLMChange(id);
+  if(type==='queue-ctrl')renderQueueList(id);
   setTimeout(()=>drawWires(),30);
-  if(!restoringCanvas)saveCanvasNow();
   return id;
 }
 
 function nodeHTML(type,id){let body='';
-if(type==='prompt'){body=`<div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="node-field"><div class="node-label">Positive</div><textarea class="node-textarea" id="${id}-prompt" rows="4" placeholder="Describe your image…"></textarea></div><div class="node-field"><div class="node-label">Negative</div><textarea class="node-textarea" id="${id}-neg" rows="2" placeholder="What to avoid…"></textarea></div>`;return wrapNode('Prompt','prompt',id,body);}
-if(type==='lora'){body=`<div class="port out" id="port-${id}-lora-out" data-node="${id}" data-port="lora" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="node-field"><div class="node-label">LoRA URL</div><input class="node-input" type="text" id="${id}-url" placeholder="https://…/lora.safetensors"></div><div class="node-field"><div class="node-label">Scale — <span id="${id}-sv">0.80</span></div><input type="range" min="0" max="1" step="0.05" value="0.8" style="width:100%;accent-color:#c0a030;height:2px;cursor:pointer;margin-top:3px" oninput="document.getElementById('${id}-sv').textContent=(+this.value).toFixed(2)"></div><div class="lora-warning" id="${id}-warn">⚠ LoRA only works with FLUX Dev models</div>`;return wrapNode('LoRA','lora',id,body);}
+if(type==='prompt'){body=`<div class="port in" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in" style="top:50%;transform:translateY(-50%)" title="Text in (from Assistant)"></div><div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="node-field"><div class="node-label">Positive</div><textarea class="node-textarea" id="${id}-prompt" rows="4" placeholder="Describe your image…"></textarea></div><div class="node-field"><div class="node-label">Negative</div><textarea class="node-textarea" id="${id}-neg" rows="2" placeholder="What to avoid…"></textarea></div>`;return wrapNode('Prompt','prompt',id,body);}
 if(type==='ref'){body=`<div class="port out" id="port-${id}-ref-out" data-node="${id}" data-port="ref" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="ref-upload" id="${id}-refupload" onclick="triggerRef('${id}')"><input type="file" accept="image/*" id="${id}-file" style="display:none" onchange="loadRef('${id}',event)"><img id="${id}-img" alt=""><span class="uph">+ Upload</span></div><div class="weight-row"><span>Weight</span><input type="range" id="${id}-weight" min="0" max="1" step="0.01" value="1" oninput="syncRefWeight('${id}',this.value)"><input type="number" class="wv" id="${id}-wv" min="0" max="1" step="0.01" value="1.00" onchange="syncRefWeight('${id}',this.value)" onclick="event.stopPropagation()" style="user-select:text;width:36px;padding:2px 4px;background:#141414;border:1px solid #2a2a2a;border-radius:3px;font-size:9px;font-family:monospace;color:#b08860;text-align:center"></div>`;return wrapNode('Reference','ref',id,body);}
-if(type==='trainer'){body=`<div class="port out" id="port-${id}-lora-out" data-node="${id}" data-port="lora" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="node-field"><div class="node-label">Name</div><input class="node-input" type="text" id="${id}-name" placeholder="my-lora-v1"></div><div class="node-field"><div class="node-label">Trigger word</div><input class="node-input" type="text" id="${id}-trigger" placeholder="TOK"></div><div class="model-settings" style="margin-bottom:7px"><div class="node-field" style="margin-bottom:0"><div class="node-label">Mode</div><select class="node-select" id="${id}-mode"><option value="character">Character</option><option value="style">Style</option><option value="product">Product</option><option value="general">General</option></select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Iterations</div><input class="node-input" type="number" id="${id}-iters" value="300" min="100" max="1000" style="user-select:text"></div></div><div class="node-label" style="margin-bottom:4px">Images <span id="${id}-imgcount" style="color:#444">(0)</span></div><div class="trainer-drop-zone" id="${id}-dropzone" ondragover="trainerDragOver(event,'${id}')" ondragleave="trainerDragLeave('${id}')" ondrop="trainerDropFiles(event,'${id}')"><input type="file" accept="image/*" multiple onchange="trainerPickFiles('${id}',event)" style="z-index:5"><div class="drop-ph" id="${id}-dropph">Drop images here<br>or click to browse</div></div><button class="train-btn" id="${id}-trainbtn" onclick="startTraining('${id}')"><div class="spin"></div><span class="tlbl">⚡ Start training</span></button><div class="trainer-status" id="${id}-tstatus"></div><div class="finetune-result" id="${id}-result"><div class="fid-label">Finetune ID (click to copy)</div><div class="fid" id="${id}-fid" onclick="copyFid('${id}')"></div><div class="copy-hint">Paste into a LoRA node to use</div></div>`;return wrapNode('LoRA Trainer','trainer',id,body);}
-if(type==='model-flux'){const opts=Object.entries(FLUX_MODELS).map(([v,m])=>`<option value="${v}">${m.label}</option>`).join('');body=`<div class="static-ports"><div class="port-input-row"><div class="port-dot" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in"></div><span class="port-lbl">prompt</span></div><div class="port-input-row" id="${id}-lora-row"><div class="port-dot" id="port-${id}-lora-in" data-node="${id}" data-port="lora" data-dir="in"></div><span class="port-lbl">lora</span></div><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add reference input</button></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model" onchange="onFluxModelChange('${id}',this.value)">${opts}</select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Ratio</div><select class="node-select" id="${id}-ratio" onchange="updateOutputRatio('${id}',this.value)"><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select></div></div><div class="node-field"><div class="node-label">Steps — <span id="${id}-sv">28</span></div><input type="range" min="10" max="50" value="28" style="width:100%;accent-color:#4a9fd4;height:2px;cursor:pointer;margin-top:3px" oninput="document.getElementById('${id}-sv').textContent=this.value"></div>${outputArea(id)}`;return wrapNode('FLUX 2 Pro','model-flux',id,body);}
-if(type==='model-nb'){const opts=Object.entries(NB_MODELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');body=`<div class="static-ports"><div class="port-input-row"><div class="port-dot" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in"></div><span class="port-lbl">prompt</span></div><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add reference input</button></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model" onchange="document.getElementById('${id}-title').textContent=NB_MODELS[this.value]||this.value">${opts}</select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Ratio</div><select class="node-select" id="${id}-ratio" onchange="updateOutputRatio('${id}',this.value)"><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select></div></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Resolution</div><select class="node-select" id="${id}-res"><option value="1K">1K</option><option value="2K">2K</option><option value="4K">4K</option></select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Steps — <span id="${id}-sv">28</span></div><input type="range" min="10" max="50" value="28" style="width:100%;accent-color:#e07b45;height:2px;cursor:pointer;margin-top:6px" oninput="document.getElementById('${id}-sv').textContent=this.value"></div></div>${outputArea(id,'#e07b45')}`;return wrapNode('Nano Banana 2','model-nb',id,body);}
+if(type==='trainer'){body=`<div class="port out" id="port-${id}-lora-out" data-node="${id}" data-port="lora" data-dir="out" style="top:50%;transform:translateY(-50%)"></div><div class="node-field"><div class="node-label">Name</div><input class="node-input" type="text" id="${id}-name" placeholder="my-lora-v1"></div><div class="node-field"><div class="node-label">Trigger word</div><input class="node-input" type="text" id="${id}-trigger" placeholder="TOK"></div><div class="model-settings" style="margin-bottom:7px"><div class="node-field" style="margin-bottom:0"><div class="node-label">Mode</div><select class="node-select" id="${id}-mode"><option value="character">Character</option><option value="style">Style</option><option value="product">Product</option><option value="general">General</option></select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Iterations</div><input class="node-input" type="number" id="${id}-iters" value="300" min="100" max="1000" style="user-select:text"></div></div><div class="node-label" style="margin-bottom:4px">Images <span id="${id}-imgcount" style="color:#444">(0)</span></div><div class="trainer-drop-zone" id="${id}-dropzone" ondragover="trainerDragOver(event,'${id}')" ondragleave="trainerDragLeave('${id}')" ondrop="trainerDropFiles(event,'${id}')"><input type="file" accept="image/*" multiple onchange="trainerPickFiles('${id}',event)" style="z-index:5"><div class="drop-ph" id="${id}-dropph">Drop images here<br>or click to browse</div></div><button class="train-btn" id="${id}-trainbtn" onclick="startTraining('${id}')"><div class="spin"></div><span class="tlbl">⚡ Start training</span></button><div class="trainer-status" id="${id}-tstatus"></div><div class="node-field" style="margin-top:8px"><div class="node-label">Finetune ID (auto-filled after training — or paste one from BFL)</div><input class="node-input" type="text" id="${id}-ftid" placeholder="finetune id" style="user-select:text"></div><div class="node-field"><div class="node-label">Strength — <span id="${id}-fsv">1.00</span></div><input type="range" id="${id}-fs" min="0" max="2" step="0.05" value="1" style="width:100%;accent-color:#c0a030;height:2px;cursor:pointer;margin-top:3px" oninput="document.getElementById('${id}-fsv').textContent=(+this.value).toFixed(2)"></div><div class="copy-hint">Wire the output port to a Flux node's finetune port (FLUX 1.1 Ultra / FLUX 1 Pro)</div>`;return wrapNode('LoRA Trainer','trainer',id,body);}
+if(type==='model-flux'){const opts=Object.entries(FLUX_MODELS).map(([v,m])=>`<option value="${v}">${m.label}</option>`).join('');body=`<div class="static-ports"><div class="port-input-row"><div class="port-dot" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in"></div><span class="port-lbl">prompt</span></div><div class="port-input-row" id="${id}-lora-row"><div class="port-dot" id="port-${id}-lora-in" data-node="${id}" data-port="lora" data-dir="in"></div><span class="port-lbl">finetune</span></div><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add reference input</button></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model" onchange="onFluxModelChange('${id}',this.value)">${opts}</select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Ratio</div><select class="node-select" id="${id}-ratio" onchange="updateOutputRatio('${id}',this.value)"><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select></div></div><div class="node-field"><div class="node-label">Steps — <span id="${id}-sv">28</span></div><input type="range" min="10" max="50" value="28" style="width:100%;accent-color:#4a9fd4;height:2px;cursor:pointer;margin-top:3px" oninput="document.getElementById('${id}-sv').textContent=this.value"></div>${outputArea(id)}`;return wrapNode('FLUX 2 Pro','model-flux',id,body);}
+if(type==='model-gpt'){const opts=Object.entries(GPT_MODELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');body=`<div class="static-ports"><div class="port-input-row"><div class="port-dot" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in"></div><span class="port-lbl">prompt</span></div><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add reference input</button></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model" onchange="document.getElementById('${id}-title').textContent=GPT_MODELS[this.value]||this.value">${opts}</select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Ratio</div><select class="node-select" id="${id}-ratio" onchange="updateOutputRatio('${id}',this.value)"><option value="1:1">1:1</option><option value="3:2">3:2</option><option value="9:16">9:16</option></select></div></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Quality</div><select class="node-select" id="${id}-quality"><option value="auto">Auto</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div></div>${outputArea(id,'#4fb39a')}`;return wrapNode('GPT Image 1','model-gpt',id,body);}
+if(type==='model-nb'){const opts=Object.entries(NB_MODELS).map(([v,l])=>`<option value="${v}">${l}</option>`).join('');body=`<div class="static-ports"><div class="port-input-row"><div class="port-dot" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in"></div><span class="port-lbl">prompt</span></div><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add reference input</button></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model" onchange="document.getElementById('${id}-title').textContent=NB_MODELS[this.value]||this.value">${opts}</select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Ratio</div><select class="node-select" id="${id}-ratio" onchange="updateOutputRatio('${id}',this.value)"><option value="1:1">1:1</option><option value="16:9">16:9</option><option value="9:16">9:16</option><option value="4:3">4:3</option><option value="3:2">3:2</option></select></div></div><div class="model-settings"><div class="node-field" style="margin-bottom:0"><div class="node-label">Resolution</div><select class="node-select" id="${id}-res"><option value="1K">1K</option><option value="2K">2K</option><option value="4K">4K</option></select></div><div class="node-field" style="margin-bottom:0"><div class="node-label">Steps — <span id="${id}-sv">28</span></div><input type="range" min="10" max="50" value="28" style="width:100%;accent-color:#e07b45;height:2px;cursor:pointer;margin-top:6px" oninput="document.getElementById('${id}-sv').textContent=this.value"></div></div>${outputArea(id,'#e07b45')}`;return wrapNode('Nano Banana Pro','model-nb',id,body);}
 
 if(type==='variation'){
   body=`<div class="port-input-row" style="margin-bottom:6px;border-bottom:1px solid #222;padding-bottom:8px"><div class="port-dot" id="port-${id}-img-in" data-node="${id}" data-port="img" data-dir="in"></div><span class="port-lbl">image in</span></div>
-    <div class="node-field"><div class="node-label">Model</div><select class="node-select" id="${id}-model"><option value="flux-2-pro">FLUX 2 Pro</option><option value="flux-dev">FLUX 1 Dev</option><option value="nano-banana-pro">Nano Banana Pro</option></select></div>
+    <div class="node-field"><div class="node-label">Model</div><select class="node-select" id="${id}-model"><option value="flux-2-pro">FLUX 2 Pro</option><option value="flux-dev">FLUX 1 Dev</option></select></div>
     <div class="model-settings">
       <div class="node-field" style="margin-bottom:0"><div class="node-label">Variations</div><input type="number" class="node-input" id="${id}-count" value="4" min="2" max="8" style="user-select:text" onchange="renderVariationGrid('${id}')"></div>
       <div class="node-field" style="margin-bottom:0"><div class="node-label">Strength — <span id="${id}-sv">0.70</span></div><input type="range" min="0.1" max="1" step="0.05" value="0.7" style="width:100%;accent-color:#f0a030;height:2px;cursor:pointer;margin-top:6px" oninput="document.getElementById('${id}-sv').textContent=(+this.value).toFixed(2)"></div>
@@ -976,7 +619,20 @@ if(type==='variation'){
   return wrapNode('Variation','variation',id,body);
 }
 
-if(type==='llm-expand'){body=`<div class="node-status" style="padding:12px 0">Expander removed — use Assistant. Delete this node.</div>`;return wrapNode('Expander (old)','llm-expand',id,body);}
+if(type==='assistant'){
+  body=`<div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out" style="top:50%;transform:translateY(-50%)"></div>
+    <div class="static-ports"><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add image input</button></div>
+    <div class="model-settings">
+      <div class="node-field" style="margin-bottom:0"><div class="node-label">LLM</div><select class="node-select" id="${id}-llm" onchange="onAssistantLLMChange('${id}')"><option value="chatgpt">ChatGPT</option><option value="grok">Grok</option></select></div>
+      <div class="node-field" style="margin-bottom:0"><div class="node-label">Model</div><select class="node-select" id="${id}-model"></select></div>
+    </div>
+    <div class="node-field"><div class="node-label">Preset</div><select class="node-select" id="${id}-preset"><option value="free">Free (my prompt only)</option><option value="expand">Expand to image prompt</option><option value="describe">Describe image(s) as prompt</option><option value="mood">Transfer mood / lighting (img 1 → img 2)</option></select></div>
+    <div class="node-field"><div class="node-label">Prompt</div><textarea class="node-textarea" id="${id}-input" rows="3" placeholder="Ask the assistant…"></textarea></div>
+    <button class="expand-run-btn" id="${id}-runbtn" onclick="runAssistant('${id}')"><div class="spin"></div><span class="elbl">✦ Run Assistant</span></button>
+    <div class="node-field" style="margin-top:7px"><div class="node-label">Text output</div><textarea class="node-textarea" id="${id}-out" rows="4" placeholder="Output appears here (editable)…" oninput="nodes['${id}'].expandedPrompt=this.value;pushAssistantText('${id}')"></textarea></div>
+    <div class="node-status" id="${id}-status"></div>`;
+  return wrapNode('Assistant','assistant',id,body);
+}
 
 if(type==='ab-split'){
   body=`
@@ -1001,10 +657,36 @@ if(type==='ab-split'){
   return wrapNode('A/B Split','ab-split',id,body);
 }
 
-if(type==='batch'){body=`<div class="node-status" style="padding:12px 0">Batch removed — delete this node.</div>`;return wrapNode('Batch (old)','batch',id,body);}
-if(type==='queue-ctrl'){body=`<div class="node-status" style="padding:12px 0">Queue removed — delete this node.</div>`;return wrapNode('Queue (old)','queue-ctrl',id,body);}
+if(type==='batch'){
+  body=`
+    <div class="node-field" style="margin-bottom:9px;border-bottom:1px solid #222;padding-bottom:8px">
+      <div class="port-input-row"><div class="port-dot" id="port-${id}-model-in" data-node="${id}" data-port="model-in" data-dir="in"></div><span class="port-lbl">model node</span></div>
+    </div>
+    <div class="node-field"><div class="node-label">Runs</div><input type="number" class="node-input" id="${id}-count" value="4" min="1" max="16" style="user-select:text"></div>
+    <div class="node-field"><div class="node-label">Seed mode</div>
+      <select class="node-select" id="${id}-seedmode">
+        <option value="increment">Increment (seed+1, +2…)</option>
+        <option value="random">Random each run</option>
+        <option value="fixed">Fixed (use model seed)</option>
+      </select>
+    </div>
+    <button class="queue-run-btn" style="background:#1e1000;border-color:#3a2800;color:#f0a030" id="${id}-runbtn" onclick="runBatch('${id}')">▶ Run Batch</button>
+    <div class="node-status" id="${id}-status"></div>
+    <div style="margin-top:5px;font-size:9px;color:#3a3a3a;text-align:center" id="${id}-progress"></div>`;
+  return wrapNode('Batch','batch',id,body);
+}
 
-if(type==='assistant')return assistantNodeHTML(id,assistantCount);
+if(type==='queue-ctrl'){
+  body=`<div id="${id}-queue-ports" style="margin-bottom:9px;border-bottom:1px solid #222;padding-bottom:8px"></div>
+    <button class="queue-add-btn" id="${id}-addbtn" onclick="queueAddSlot('${id}')">
+      <svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      add model input
+    </button>
+    <div class="queue-list" id="${id}-list"><div class="queue-empty">No models connected</div></div>
+    <button class="queue-run-btn" id="${id}-runbtn" onclick="runQueue('${id}')">▶ Run Queue</button>
+    <div class="node-status" id="${id}-status"></div>`;
+  return wrapNode('Queue','queue-ctrl',id,body);
+}
 
 return '';}
 
@@ -1026,62 +708,20 @@ function outputArea(id,col='#4a9fd4'){
 function wrapNode(title,type,id,body){return `<div class="node-header" data-node="${id}"><div class="node-dot"></div><div class="node-title" id="${id}-title">${title}</div><button class="node-close" onclick="removeNode('${id}')">×</button></div><div class="node-body">${body}</div>`;}
 
 function onFluxModelChange(id,v){const info=FLUX_MODELS[v];const t=document.getElementById(id+'-title');if(t)t.textContent=info?.label||v;const r=document.getElementById(id+'-lora-row');if(r){const ok=info?.lora||false;r.classList.toggle('lora-disabled',!ok);if(!ok){connections=connections.filter(c=>!(c.toNode===id&&c.toPort==='lora'));drawWires();}}}
-function addRefPort(nodeId,connectFromNode,connectFromPort){if(!modelRefPorts[nodeId])modelRefPorts[nodeId]=[];if(modelRefPorts[nodeId].length>=8)return null;const slotIdx=modelRefPorts[nodeId].length;const portId=`ref${slotIdx}`;modelRefPorts[nodeId].push({portId,slotIdx,weight:1.0});renderRefPorts(nodeId);if(connectFromNode&&connectFromPort){connections.push({fromNode:connectFromNode,fromPort:connectFromPort,toNode:nodeId,toPort:portId});setTimeout(()=>drawWires(),30);}saveCanvasNow();return portId;}
-function removeRefPort(nodeId,portId){connections=connections.filter(c=>!(c.toNode===nodeId&&c.toPort===portId));modelRefPorts[nodeId]=modelRefPorts[nodeId].filter(p=>p.portId!==portId);modelRefPorts[nodeId]=modelRefPorts[nodeId].map((p,i)=>({...p,slotIdx:i}));renderRefPorts(nodeId);drawWires();if(nodes[nodeId]?.type==='assistant')updateAssistantImageBadge(nodeId);saveCanvasNow();}
+function addRefPort(nodeId,connectFromNode,connectFromPort){if(!modelRefPorts[nodeId])modelRefPorts[nodeId]=[];if(modelRefPorts[nodeId].length>=8)return null;const slotIdx=modelRefPorts[nodeId].length;const portId=`ref${slotIdx}`;modelRefPorts[nodeId].push({portId,slotIdx,weight:1.0});renderRefPorts(nodeId);if(connectFromNode&&connectFromPort){connections.push({fromNode:connectFromNode,fromPort:connectFromPort,toNode:nodeId,toPort:portId});setTimeout(()=>drawWires(),30);}return portId;}
+function removeRefPort(nodeId,portId){connections=connections.filter(c=>!(c.toNode===nodeId&&c.toPort===portId));modelRefPorts[nodeId]=modelRefPorts[nodeId].filter(p=>p.portId!==portId);modelRefPorts[nodeId]=modelRefPorts[nodeId].map((p,i)=>({...p,slotIdx:i}));renderRefPorts(nodeId);drawWires();}
 function updateRefWeight(nodeId,portId,val){const p=modelRefPorts[nodeId]?.find(p=>p.portId===portId);if(!p)return;const v=Math.min(1,Math.max(0,parseFloat(val)||0));p.weight=v;const s=document.getElementById(`rs-${nodeId}-${portId}`);if(s)s.value=v;const n=document.getElementById(`rn-${nodeId}-${portId}`);if(n)n.value=v.toFixed(2);}
-function renderRefPorts(nodeId){
-  const c=document.getElementById(nodeId+'-ref-ports');if(!c)return;
-  const isAsst=nodes[nodeId]?.type==='assistant';
-  c.innerHTML='';
-  (modelRefPorts[nodeId]||[]).forEach((p,i)=>{
-    if(isAsst){
-      const tag=assistantRefTag(i);
-      const row=document.createElement('div');row.className='asst-ref-port';
-      row.innerHTML=`<div class="port-dot" id="port-${nodeId}-${p.portId}-in" data-node="${nodeId}" data-port="${p.portId}" data-dir="in"></div><span class="asst-ref-tag" onclick="insertAssistantMention('${nodeId}','${tag}');event.stopPropagation()" title="Insert ${tag}">${tag}</span><button class="asst-ref-del" onclick="removeRefPort('${nodeId}','${p.portId}');event.stopPropagation()">×</button>`;
-      c.appendChild(row);bindPortEvents(row.querySelector('.port-dot'));
-    }else{
-      const slot=document.createElement('div');slot.className='ref-slot';
-      slot.innerHTML=`<div class="ref-slot-top"><div class="port-dot" id="port-${nodeId}-${p.portId}-in" data-node="${nodeId}" data-port="${p.portId}" data-dir="in"></div><span class="ref-slot-lbl">ref ${i+1}</span><button class="ref-slot-del" onclick="removeRefPort('${nodeId}','${p.portId}')">×</button></div>`;
-      c.appendChild(slot);bindPortEvents(slot.querySelector('.port-dot'));
-    }
-  });
-  if(isAsst){
-    const addBtn=document.createElement('button');
-    addBtn.className='add-ref-port-btn asst-add-ref';
-    addBtn.id=nodeId+'-addrefbtn';
-    addBtn.dataset.modelid=nodeId;
-    addBtn.onclick=()=>addRefPort(nodeId);
-    addBtn.innerHTML='<svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg> add image';
-    c.appendChild(addBtn);
-    updateAssistantImageBadge(nodeId);
-  }
-  setTimeout(()=>drawWires(),20);
-}
+function renderRefPorts(nodeId){const c=document.getElementById(nodeId+'-ref-ports');if(!c)return;c.innerHTML='';(modelRefPorts[nodeId]||[]).forEach((p,i)=>{const slot=document.createElement('div');slot.className='ref-slot';slot.innerHTML=`<div class="ref-slot-top"><div class="port-dot" id="port-${nodeId}-${p.portId}-in" data-node="${nodeId}" data-port="${p.portId}" data-dir="in"></div><span class="ref-slot-lbl">ref ${i+1}</span><button class="ref-slot-del" onclick="removeRefPort('${nodeId}','${p.portId}')">×</button></div>`;c.appendChild(slot);bindPortEvents(slot.querySelector('.port-dot'));});setTimeout(()=>drawWires(),20);}
 function updateOutputRatio(id,ratio){const iw=document.getElementById(id+'-imgwrap');if(!iw)return;const ar=RATIO_AR[ratio]||[1,1];iw.style.height=Math.round((300-24)*(ar[1]/ar[0]))+'px';setTimeout(()=>drawWires(),30);}
 
 function bindPortEvents(p){
   p.addEventListener('mousedown',e=>{e.stopPropagation();if(p.dataset.dir==='out')wiringFrom={nid:p.dataset.node,port:p.dataset.port,el:p};else{if(p.closest('.lora-disabled'))return;connections=connections.filter(c=>!(c.toNode===p.dataset.node&&c.toPort===p.dataset.port));drawWires();}});
-  p.addEventListener('mouseup',e=>{e.stopPropagation();if(wiringFrom&&p.dataset.dir==='in'&&wiringFrom.nid!==p.dataset.node){if(p.closest('.lora-disabled'))return;connections=connections.filter(c=>!(c.toNode===p.dataset.node&&c.toPort===p.dataset.port));connections.push({fromNode:wiringFrom.nid,fromPort:wiringFrom.port,toNode:p.dataset.node,toPort:p.dataset.port});drawWires();if(nodes[p.dataset.node]?.type==='assistant')updateAssistantImageBadge(p.dataset.node);saveCanvasNow();}wiringFrom=null;});
+  p.addEventListener('mouseup',e=>{e.stopPropagation();if(wiringFrom&&p.dataset.dir==='in'&&wiringFrom.nid!==p.dataset.node){if(p.closest('.lora-disabled'))return;connections=connections.filter(c=>!(c.toNode===p.dataset.node&&c.toPort===p.dataset.port));connections.push({fromNode:wiringFrom.nid,fromPort:wiringFrom.port,toNode:p.dataset.node,toPort:p.dataset.port});if(nodes[wiringFrom.nid]?.type==='assistant')pushAssistantText(wiringFrom.nid);drawWires();}wiringFrom=null;});
   p.addEventListener('mouseenter',()=>p.classList.add('hover'));p.addEventListener('mouseleave',()=>p.classList.remove('hover'));
 }
 function bindNodeEvents(id,el){
-  const isAsst=nodes[id]?.type==='assistant';
-  const header=el.querySelector(isAsst?'.asst-label':'.node-header');
-  if(!header)return;
-  if(nodes[id]?.type==='prompt'||el.className.includes('prompt')){
-    header.setAttribute('draggable','true');
-    header.addEventListener('dragstart',e=>{
-      if(nodes[id]?.type==='prompt'){shelfDragNodeId=id;e.dataTransfer.effectAllowed='copy';}
-    });
-    header.addEventListener('dragend',()=>{shelfDragNodeId=null;});
-  }
-  header.addEventListener('mousedown',e=>{if(e.target.classList.contains('node-close'))return;e.stopPropagation();clearConnectionSelection();bringToFront(id);dragging=id;if(!selectedNodes.has(id)){clearSelection();selectNode(id);}const dragIds=selectedNodes.size>1&&selectedNodes.has(id)?[...selectedNodes]:[id];dragStartPositions=snapshotPositions(dragIds);const nr=el.getBoundingClientRect();dragOffset={x:(e.clientX-nr.left)/transform.scale,y:(e.clientY-nr.top)/transform.scale};});
+  el.querySelector('.node-header').addEventListener('mousedown',e=>{if(e.target.classList.contains('node-close'))return;e.stopPropagation();dragging=id;if(!selectedNodes.has(id)){clearSelection();selectNode(id);}const nr=el.getBoundingClientRect();dragOffset={x:(e.clientX-nr.left)/transform.scale,y:(e.clientY-nr.top)/transform.scale};});
   el.querySelectorAll('.port,.port-dot').forEach(p=>bindPortEvents(p));
-  if(isAsst){
-    const ed=document.getElementById(id+'-editor');
-    if(ed){ed.addEventListener('input',()=>{nodes[id].expandedPrompt=getAssistantModelPrompt(id)||getAssistantEditorText(id);});ed.addEventListener('mousedown',e=>e.stopPropagation());ed.addEventListener('keydown',e=>e.stopPropagation());}
-    document.addEventListener('click',()=>{document.querySelectorAll('.asst-export-menu.open').forEach(m=>m.classList.remove('open'));});
-  }
 }
 function triggerRef(id){document.getElementById(id+'-file').click();}
 function loadRef(id,e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{loadRefFromUrl(id,ev.target.result);};reader.readAsDataURL(file);}
@@ -1091,79 +731,37 @@ function removeNode(id){
   delete nodes[id];delete trainerImages[id];delete modelRefPorts[id];
   delete queuePorts[id];delete variationResults[id];
   selectedNodes.delete(id);drawWires();
-  saveCanvasNow();
 }
 
-// Canvas drop: shelf prompts, image files, history thumbnails → ref nodes
+// Shelf card dropped on canvas
 wrap.addEventListener('dragover',e=>{
-  if(e.dataTransfer.types.includes('shelf-prompt-id')){e.preventDefault();return;}
-  if(isCanvasImageDrop(e)){e.preventDefault();e.dataTransfer.dropEffect='copy';setCanvasDropActive(true);}
+  if(e.dataTransfer.types.includes('shelf-prompt-id'))e.preventDefault();
 });
-wrap.addEventListener('dragleave',e=>{
-  if(!wrap.contains(e.relatedTarget))setCanvasDropActive(false);
-});
-window.addEventListener('dragend',()=>setCanvasDropActive(false));
 wrap.addEventListener('drop',e=>{
-  setCanvasDropActive(false);
   const pid=e.dataTransfer.getData('shelf-prompt-id');
-  if(pid){
-    e.preventDefault();
-    const p=shelfPrompts.find(p=>p.id===parseInt(pid));
-    if(!p)return;
-    const wPos=clientToWorld(e.clientX,e.clientY);
-    const nid=addNode('prompt',wPos.x-100,wPos.y-60);
-    setTimeout(()=>{
-      const ptEl=document.getElementById(nid+'-prompt');
-      const negEl=document.getElementById(nid+'-neg');
-      if(ptEl)ptEl.value=p.text;
-      if(negEl)negEl.value=p.neg||'';
-    },50);
-    return;
-  }
-  const el=document.elementFromPoint(e.clientX,e.clientY);
-  const refUp=el?.closest('.ref-upload');
-  const trDz=el?.closest('.trainer-drop-zone');
-  const imageFiles=getImageFiles(e.dataTransfer);
-  if(refUp&&imageFiles.length){
-    e.preventDefault();e.stopPropagation();
-    const nodeId=refUp.closest('.node')?.id;
-    if(nodeId)loadRefFile(nodeId,imageFiles[0]);
-    return;
-  }
-  if(trDz)return;
+  if(!pid)return;
+  e.preventDefault();
+  const p=shelfPrompts.find(p=>p.id===parseInt(pid));
+  if(!p)return;
   const wPos=clientToWorld(e.clientX,e.clientY);
-  if(imageFiles.length){
-    e.preventDefault();e.stopPropagation();
-    dropImagesOnCanvas(imageFiles,wPos);
-    return;
-  }
-  if(repoDragUrl&&!refUp){
-    e.preventDefault();e.stopPropagation();
-    createRefNodeAt(wPos.x-100,wPos.y-90,repoDragUrl);
-    clearRepoDrop();repoDragUrl=null;
-  }
+  const nid=addNode('prompt',wPos.x-100,wPos.y-60);
+  setTimeout(()=>{
+    const ptEl=document.getElementById(nid+'-prompt');
+    const negEl=document.getElementById(nid+'-neg');
+    if(ptEl)ptEl.value=p.text;
+    if(negEl)negEl.value=p.neg||'';
+  },50);
 });
 
 wrap.addEventListener('mousedown',e=>{
-  hideCanvasContextMenu();
+  
   const t=e.target;const onCanvas=t===wrap||t.id==='canvas-bg'||t===wcanvas||t===sCanvas||t===world||t===nodesLayer;
-  if(onCanvas){
-    const r=wrap.getBoundingClientRect();
-    canvasClickStart={x:e.clientX,y:e.clientY,t:Date.now()};
-    if(!e.shiftKey){clearSelection();clearConnectionSelection();}
-    marqueeStart={x:e.clientX-r.left,y:e.clientY-r.top};marquee=null;panning=false;
-  }
+  if(onCanvas){const rr=wrap.getBoundingClientRect();const hitC=wireAt(e.clientX-rr.left,e.clientY-rr.top);if(hitC){e.preventDefault();if(e.shiftKey){selectedConns.has(hitC)?selectedConns.delete(hitC):selectedConns.add(hitC);}else{clearSelection();selectedConns.add(hitC);}drawWires();return;}if(!e.shiftKey)clearSelection();drawWires();const r=wrap.getBoundingClientRect();marqueeStart={x:e.clientX-r.left,y:e.clientY-r.top};marquee=null;panning=false;}
 });
-wrap.addEventListener('contextmenu',e=>{
-  if(e.target.closest('.node')||e.target.closest('.node-panel')||e.target.closest('.repo-panel'))return;
-  e.preventDefault();
-  ctxMenuWorld=clientToWorld(e.clientX,e.clientY);
-  showCanvasContextMenu(e.clientX,e.clientY);
-});
-document.addEventListener('click',e=>{if(!e.target.closest('#canvas-ctx'))hideCanvasContextMenu();});
 wrap.addEventListener('mousedown',e=>{if(e.button===1||(e.button===0&&e.altKey)){e.preventDefault();panning=true;panStart={x:e.clientX-transform.x,y:e.clientY-transform.y};}});
 
 window.addEventListener('mousemove',e=>{
+  if(dragging&&nodes[dragging]?.type==='prompt'){const sh=document.getElementById('prompt-shelf'),dz=document.getElementById('shelf-drop-zone');if(sh&&dz){const r=sh.getBoundingClientRect();dz.classList.toggle('active',e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom);}}
   mouseClient={x:e.clientX,y:e.clientY};mouseWorld=clientToWorld(e.clientX,e.clientY);
   if(wiringFrom)checkAddRefHover(e.clientX,e.clientY);
   if(dragging){const nx=mouseWorld.x-dragOffset.x,ny=mouseWorld.y-dragOffset.y;if(selectedNodes.size>1&&selectedNodes.has(dragging)){const dx=nx-nodes[dragging].x,dy=ny-nodes[dragging].y;selectedNodes.forEach(sid=>{nodes[sid].x+=dx;nodes[sid].y+=dy;const el=document.getElementById(sid);if(el){el.style.left=nodes[sid].x+'px';el.style.top=nodes[sid].y+'px';}});}else{const el=document.getElementById(dragging);el.style.left=nx+'px';el.style.top=ny+'px';nodes[dragging].x=nx;nodes[dragging].y=ny;}drawWires();}
@@ -1171,52 +769,49 @@ window.addEventListener('mousemove',e=>{
   if(marqueeStart&&!dragging){const r=wrap.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;marquee={x:marqueeStart.x,y:marqueeStart.y,w:cx-marqueeStart.x,h:cy-marqueeStart.y};drawMarquee();applyMarqueeSelect();}
   if(panning&&!dragging&&!marqueeStart){transform.x=e.clientX-panStart.x;transform.y=e.clientY-panStart.y;applyTransform();}
 });
+wrap.addEventListener('mousemove',e=>{if(dragging||wiringFrom||marqueeStart||panning)return;const rr=wrap.getBoundingClientRect();const t=e.target;const onC=t===wrap||t.id==='canvas-bg'||t===wcanvas||t===sCanvas||t===world||t===nodesLayer;wrap.style.cursor=(onC&&wireAt(e.clientX-rr.left,e.clientY-rr.top))?'pointer':'';});
 window.addEventListener('mouseup',e=>{
   if(wiringFrom){const btn=getHoveredAddRefBtn(e.clientX,e.clientY);if(btn){const mId=btn.dataset.modelid;if(mId&&nodes[mId]&&wiringFrom.nid!==mId)addRefPort(mId,wiringFrom.nid,wiringFrom.port);}document.querySelectorAll('.add-ref-port-btn').forEach(b=>b.classList.remove('wire-hover'));}
-  if(canvasClickStart&&!dragging&&marqueeStart){
-    const dx=e.clientX-canvasClickStart.x,dy=e.clientY-canvasClickStart.y;
-    const hadMarquee=marquee&&(Math.abs(marquee.w)>4||Math.abs(marquee.h)>4);
-    if(!hadMarquee&&Math.hypot(dx,dy)<6&&(Date.now()-canvasClickStart.t)<400){
-      const wr=wrap.getBoundingClientRect();
-      const conn=findConnectionAt(e.clientX-wr.left,e.clientY-wr.top);
-      if(conn)selectConnection(conn,e.shiftKey);
-    }
+  if(dragging&&nodes[dragging]?.type==='prompt'){
+    const sh=document.getElementById('prompt-shelf');
+    if(sh){const r=sh.getBoundingClientRect();if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      addToShelf(document.getElementById(dragging+'-prompt')?.value||'',document.getElementById(dragging+'-neg')?.value||'');}}
+    document.getElementById('shelf-drop-zone')?.classList.remove('active');
   }
-  canvasClickStart=null;
-  if(dragging){
-    if(dragStartPositions&&positionsChanged(dragStartPositions))pushPositionUndo(dragStartPositions);
-    saveCanvasNow();
-  }
-  dragging=null;dragStartPositions=null;wiringFrom=null;panning=false;if(marqueeStart){marqueeStart=null;marquee=null;drawMarquee();}
+  dragging=null;wiringFrom=null;panning=false;if(marqueeStart){marqueeStart=null;marquee=null;drawMarquee();}
 });
 
 function getPortScreenPos(nid,portName,dir){const el=document.getElementById(`port-${nid}-${portName}-${dir}`);if(!el)return null;const pr=el.getBoundingClientRect(),wr=wrap.getBoundingClientRect();return{x:pr.left+pr.width/2-wr.left,y:pr.top+pr.height/2-wr.top};}
 function getPortColor(p){if(p.startsWith('ref'))return '#e07b45';if(p==='lora')return '#c0a030';if(p==='prompt'||p==='a'||p==='b')return '#7c6af7';if(p==='img'||p==='model-in')return '#f0a030';if(p.startsWith('q'))return '#3a9f6a';return '#666';}
-function drawWires(){ctx.clearRect(0,0,wcanvas.width,wcanvas.height);connections.forEach(c=>{const from=getPortScreenPos(c.fromNode,c.fromPort,'out');const to=getPortScreenPos(c.toNode,c.toPort,'in');if(from&&to){const sel=selectedConnections.has(connKey(c));drawBez(from,to,getPortColor(c.fromPort),false,sel);}});if(wiringFrom){const from=getPortScreenPos(wiringFrom.nid,wiringFrom.port,'out');const mp={x:mouseWorld.x*transform.scale+transform.x,y:mouseWorld.y*transform.scale+transform.y};if(from)drawBez(from,mp,getPortColor(wiringFrom.port),true,false);}}
-function drawBez(a,b,color,dashed,selected){
-  const dx=Math.max(60,Math.abs(b.x-a.x)*0.5);
-  ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(a.x+dx,a.y,b.x-dx,b.y,b.x,b.y);
-  ctx.strokeStyle=color;ctx.lineWidth=selected?3.2:1.8;ctx.globalAlpha=selected?1:(dashed?0.35:0.7);
-  ctx.setLineDash(dashed?[5,5]:[]);ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);
-  if(!dashed){ctx.beginPath();ctx.arc(a.x,a.y,selected?3.5:2.5,0,Math.PI*2);ctx.fillStyle=color;ctx.globalAlpha=selected?1:0.65;ctx.fill();ctx.globalAlpha=1;}
-}
+function drawWires(){ctx.clearRect(0,0,wcanvas.width,wcanvas.height);connections.forEach(c=>{const from=getPortScreenPos(c.fromNode,c.fromPort,'out');const to=getPortScreenPos(c.toNode,c.toPort,'in');if(from&&to)drawBez(from,to,selectedConns.has(c)?'#ffffff':getPortColor(c.fromPort),false,selectedConns.has(c));});if(wiringFrom){const from=getPortScreenPos(wiringFrom.nid,wiringFrom.port,'out');const mp={x:mouseWorld.x*transform.scale+transform.x,y:mouseWorld.y*transform.scale+transform.y};if(from)drawBez(from,mp,getPortColor(wiringFrom.port),true);}}
+function drawBez(a,b,color,dashed,sel){const dx=Math.max(60,Math.abs(b.x-a.x)*0.5);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.bezierCurveTo(a.x+dx,a.y,b.x-dx,b.y,b.x,b.y);ctx.strokeStyle=color;ctx.lineWidth=sel?3:1.8;ctx.globalAlpha=dashed?0.35:(sel?1:0.7);ctx.setLineDash(dashed?[5,5]:[]);ctx.stroke();ctx.globalAlpha=1;ctx.setLineDash([]);ctx.beginPath();ctx.arc(a.x,a.y,2.5,0,Math.PI*2);ctx.fillStyle=color;ctx.globalAlpha=0.65;ctx.fill();ctx.globalAlpha=1;}
 
+/* ── IMAGE HELPERS ── */
+async function toDataUrl(src,maxDim,quality){
+  if(!src)return null;
+  if(src.startsWith('data:')&&!maxDim)return src;
+  try{
+    let blobUrl=src,rev=false;
+    if(!src.startsWith('data:')){const r=await fetch(src);if(!r.ok)throw new Error('fetch '+r.status);const b=await r.blob();blobUrl=URL.createObjectURL(b);rev=true;}
+    if(!maxDim){const b2=await (await fetch(blobUrl)).blob();const d=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(b2);});if(rev)URL.revokeObjectURL(blobUrl);return d;}
+    const im=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=blobUrl;});
+    const sc=Math.min(1,maxDim/Math.max(im.naturalWidth,im.naturalHeight));
+    const c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*sc);c.height=Math.round(im.naturalHeight*sc);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    if(rev)URL.revokeObjectURL(blobUrl);
+    return c.toDataURL('image/jpeg',quality||0.85);
+  }catch(e){return null;}
+}
 async function runModel(id){
   const key=getKey(nodes[id]?.type);if(!key){setNodeStatus(id,'Enter API key','err');return;}
   const pc=connections.find(c=>c.toNode===id&&c.toPort==='prompt');if(!pc){setNodeStatus(id,'Connect a prompt node','err');return;}
   let prompt;
   if(nodes[pc.fromNode]?.type==='assistant'){
-    prompt=getAssistantModelPrompt(pc.fromNode);
-  } else if(nodes[pc.fromNode]?.type==='llm-expand'){
-    prompt=nodes[pc.fromNode]?.expandedPrompt||document.getElementById(pc.fromNode+'-input')?.value?.trim();
+    prompt=document.getElementById(pc.fromNode+'-out')?.value?.trim();
   } else {
     prompt=document.getElementById(pc.fromNode+'-prompt')?.value?.trim();
   }
-  if(!prompt){
-    if(nodes[pc.fromNode]?.type==='assistant')setNodeStatus(id,'Run Assistant first — need prompt after :','err');
-    else setNodeStatus(id,'Prompt is empty','err');
-    return;
-  }
+  if(!prompt){setNodeStatus(id,'Prompt is empty','err');return;}
   const type=nodes[id]?.type;const model=document.getElementById(id+'-model')?.value;
   const ratio=document.getElementById(id+'-ratio')?.value||'1:1';const steps=parseInt(document.getElementById(id+'-sv')?.textContent||28);
   const[w,h]=RATIO_WH[ratio]||[1024,1024];
@@ -1226,163 +821,50 @@ async function runModel(id){
   let seed=seedInput&&seedInput.value?parseInt(seedInput.value):null;
   if(!seed&&!seedLocked){seed=Math.floor(Math.random()*9999999999);}
   if(seedInput&&!seedLocked&&seed){seedInput.value=seed;}
-  const refs=(modelRefPorts[id]||[]).map(p=>{const conn=connections.find(c=>c.toNode===id&&c.toPort===p.portId);if(conn){const img=document.getElementById(conn.fromNode+'-img');if(img&&img.src&&(img.src.startsWith('data:')||img.src.startsWith('http')||img.src.startsWith('blob:'))){const wSlider=document.getElementById(conn.fromNode+'-weight');const weight=wSlider?parseFloat(wSlider.value):1.0;return{url:img.src,weight};}}return null;}).filter(Boolean);
+  const refs=(await Promise.all((modelRefPorts[id]||[]).map(async p=>{const conn=connections.find(c=>c.toNode===id&&c.toPort===p.portId);if(conn){const img=document.getElementById(conn.fromNode+'-img');if(img&&img.src&&img.style.display!=='none'){const du=await toDataUrl(img.src);if(du){const wSlider=document.getElementById(conn.fromNode+'-weight');const weight=wSlider?parseFloat(wSlider.value):1.0;return{url:du,weight};}}}return null;}))).filter(Boolean);
   const btn=document.getElementById(id+'-runbtn');const ph=document.getElementById(id+'-ph');const pr=document.getElementById(id+'-prog');const im=document.getElementById(id+'-img');
-  const hasPrev=!!nodes[id]?.resultUrl;
-  btn.disabled=true;btn.classList.add('loading');ph.textContent='Generating…';ph.style.display=hasPrev?'none':'flex';if(!hasPrev&&im)im.style.display='none';pr.style.width='0%';
+  btn.disabled=true;btn.classList.add('loading');ph.textContent='Generating…';ph.style.display='flex';im.style.display='none';pr.style.width='0%';
   setNodeStatus(id,'');let p=0;const pi=setInterval(()=>{p=Math.min(p+Math.random()*8,88);pr.style.width=p+'%';},700);
-  const finish=(msg,tp)=>{setNodeStatus(id,msg,tp);btn.disabled=false;btn.classList.remove('loading');if(tp==='ok')scheduleCanvasSave();};
+  const finish=(msg,tp)=>{setNodeStatus(id,msg,tp);btn.disabled=false;btn.classList.remove('loading');};
   try{
     if(type==='model-flux'){
-      const loraConns=connections.filter(c=>c.toNode===id&&c.toPort==='lora');const supportsLora=FLUX_MODELS[model]?.lora||false;
-      const loras=supportsLora?loraConns.map(c=>{const url=document.getElementById(c.fromNode+'-url')?.value?.trim();const scale=parseFloat(document.getElementById(c.fromNode+'-sv')?.textContent||0.8);return url?{path:url,scale}:null;}).filter(Boolean):[];
-      const body={prompt,width:w,height:h,steps,seed};if(refs.length){body.image_prompt=refs[0].url;body.image_prompt_strength=refs[0].weight;}if(loras.length)body.loras=loras;
-        const r=await fetch(`https://api.bfl.ai/v1/${model}`,{method:'POST',headers:{'x-key':key,'Content-Type':'application/json','accept':'application/json'},body:JSON.stringify(body)});
+      const ftConn=connections.find(c=>c.toNode===id&&c.toPort==='lora');const supportsFt=FLUX_MODELS[model]?.lora||false;
+      const ftid=(supportsFt&&ftConn)?(document.getElementById(ftConn.fromNode+'-ftid')?.value?.trim()||''):'';
+      if(supportsFt&&ftConn&&!ftid)throw new Error('Finetune ID is empty — train one or paste an ID');
+      const body=model==='flux-pro-1.1-ultra'?{prompt,aspect_ratio:ratio,seed}:{prompt,width:w,height:h,steps,seed};
+      if(refs.length){body.image_prompt=refs[0].url;body.image_prompt_strength=refs[0].weight;}
+      if(ftid){body.finetune_id=ftid;body.finetune_strength=parseFloat(document.getElementById(ftConn.fromNode+'-fs')?.value||1);}
+      const bflHost=ftid?'https://api.us1.bfl.ai':'https://api.bfl.ai'; // finetunes live in the region they were trained in
+      const r=await fetch(`${bflHost}/v1/${model}${ftid?'-finetuned':''}`,{method:'POST',headers:{'x-key':key,'Content-Type':'application/json','accept':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();if(!r.ok)throw new Error(d.detail||d.message||'Error '+r.status);
-      const pollingUrl=d.polling_url||`https://api.bfl.ai/v1/get_result?id=${d.id}`;setNodeStatus(id,'Processing…');let n=0;
-      const poll=async()=>{n++;if(n>120){clearInterval(pi);finish('Timed out','err');return;}try{const rp=await fetch(pollingUrl,{headers:{'x-key':key,'accept':'application/json'}});const dp=await rp.json();if(dp.status==='Ready'){clearInterval(pi);pr.style.width='100%';const url=dp.result?.sample;if(url){await setModelResult(id,url);addToRepo(url);}finish('Done ✓','ok');}else if(dp.status==='Error'||dp.status==='Failed'){clearInterval(pi);finish('Failed','err');}else setTimeout(poll,2000);}catch(e){setTimeout(poll,3000);}};setTimeout(poll,2000);
-    }else{
-      // ── Google Gemini image generation (Nano Banana) ──
-      const parts=[];
-      for(const r of refs){const part=await urlToGeminiInlinePart(r.url);if(part)parts.push(part);}
-      const nbPrompt=refs.length
-        ?`Using the provided reference image${refs.length>1?'s':''} for composition, geometry, subject placement and visual style, generate the following scene. Keep the same framing and spatial layout as the reference unless the prompt explicitly asks to change them:\n\n${prompt}`
-        :prompt;
-      parts.push({text:nbPrompt});
-      const nbRatio=document.getElementById(id+'-ratio')?.value||'1:1';
-      const nbRes=document.getElementById(id+'-res')?.value||'1K';
-      const geminiBody={
-        contents:[{role:'user',parts}],
-        generationConfig:{
-          responseModalities:['TEXT','IMAGE'],
-          imageConfig:{aspectRatio:nbRatio,imageSize:nbRes}
-        }
-      };
-      const endpoint=`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`;
-      setNodeStatus(id,'Sending to Gemini…');
-      const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(geminiBody)});
-      const d=await r.json();
-      if(!r.ok)throw new Error(d.error?.message||JSON.stringify(d.error)||'Error '+r.status);
-      clearInterval(pi);pr.style.width='100%';
-      const respParts=d.candidates?.[0]?.content?.parts||[];
-      const imgPart=respParts.find(p=>{
-        const inl=p.inlineData||p.inline_data;
-        const mime=inl?.mimeType||inl?.mime_type||'';
-        return mime.startsWith('image/');
-      });
-      if(imgPart){
-        const inl=imgPart.inlineData||imgPart.inline_data;
-        const mime=inl.mimeType||inl.mime_type;
-        const dataUrl='data:'+mime+';base64,'+inl.data;
-        await setModelResult(id,dataUrl);
-        addToRepo(dataUrl);
-        finish('Done ✓','ok');
+      const pollingUrl=d.polling_url||`${bflHost}/v1/get_result?id=${d.id}`;setNodeStatus(id,'Processing…');let n=0;
+      const poll=async()=>{n++;if(n>120){clearInterval(pi);finish('Timed out','err');return;}try{const rp=await fetch(pollingUrl,{headers:{'x-key':key,'accept':'application/json'}});const dp=await rp.json();if(dp.status==='Ready'){clearInterval(pi);pr.style.width='100%';const url=dp.result?.sample;if(url){im.src=url;im.style.display='block';ph.style.display='none';nodes[id].resultUrl=url;addToRepo(url);}finish('Done ✓','ok');}else if(dp.status==='Error'||dp.status==='Failed'){clearInterval(pi);finish('Failed','err');}else setTimeout(poll,2000);}catch(e){setTimeout(poll,3000);}};setTimeout(poll,2000);
+    }else if(type==='model-gpt'){
+      const size=GPT_SIZE[ratio]||'1024x1024';const quality=document.getElementById(id+'-quality')?.value||'auto';
+      let r;
+      if(refs.length){
+        const fd=new FormData();fd.append('model',model);fd.append('prompt',prompt);fd.append('size',size);fd.append('quality',quality);
+        for(let i=0;i<refs.length;i++){const bl=await (await fetch(refs[i].url)).blob();fd.append('image[]',bl,'ref'+i+'.png');}
+        r=await fetch('https://api.openai.com/v1/images/edits',{method:'POST',headers:{'Authorization':'Bearer '+key},body:fd});
       }else{
-        const reason=d.candidates?.[0]?.finishReason;
-        const block=d.promptFeedback?.blockReason;
-        const txt=respParts.find(p=>p.text)?.text
-          ||(block?`Blocked: ${block}`:null)
-          ||(reason&&reason!=='STOP'?`Stopped: ${reason}`:null)
-          ||'No image returned — try Gemini 3.1 Flash or check API key billing';
-        ph.textContent='No image';ph.style.display='flex';
-        finish(txt.length>120?txt.slice(0,120)+'…':txt,'err');
+        r=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({model,prompt,size,quality,n:1})});
       }
+      const d=await r.json();if(!r.ok)throw new Error(d.error?.message||'Error '+r.status);
+      const b64=d.data?.[0]?.b64_json;const rurl=d.data?.[0]?.url;
+      const url=b64?'data:image/png;base64,'+b64:rurl;if(!url)throw new Error('No image returned');
+      clearInterval(pi);pr.style.width='100%';im.src=url;im.style.display='block';ph.style.display='none';nodes[id].resultUrl=url;addToRepo(url);finish('Done ✓','ok');
+    }else{
+      const res=document.getElementById(id+'-res')?.value||'1K';const body={model,prompt,aspect_ratio:ratio,resolution:res};if(refs.length){body.image_urls=refs.map(r=>r.url);body.image_weights=refs.map(r=>r.weight);}
+      const r=await fetch('https://nanobananapro.cloud/api/v1/image/nano-banana',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const d=await r.json();if(!r.ok||d.code!==0)throw new Error(d.message||'Error '+r.status);
+      const taskId=d.data&&(d.data.taskId||d.data.id);if(!taskId)throw new Error('No task ID');setNodeStatus(id,'Processing…');let n=0;
+      const poll=async()=>{n++;if(n>60){clearInterval(pi);finish('Timed out','err');return;}try{const rp=await fetch('https://nanobananapro.cloud/api/v1/image/nano-banana/result',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({taskId})});const dp=await rp.json();if(dp.code===0&&dp.data){const st=dp.data.status;if(st==='succeeded'){clearInterval(pi);pr.style.width='100%';const url=dp.data.results?.[0]?.url;if(url){im.src=url;im.style.display='block';ph.style.display='none';nodes[id].resultUrl=url;addToRepo(url);}finish('Done ✓','ok');}else if(st==='failed'){clearInterval(pi);finish('Failed','err');}else{setNodeStatus(id,'Processing… ('+st+')');setTimeout(poll,3000);}}else setTimeout(poll,3000);}catch(e){setTimeout(poll,4000);}};setTimeout(poll,3000);
     }
   }catch(err){clearInterval(pi);pr.style.width='0%';ph.textContent='Error';finish(err.message,'err');}
 }
 
 function setNodeStatus(id,msg,type=''){const el=document.getElementById(id+'-status');if(el){el.textContent=msg;el.className='node-status'+(type?' '+type:'');}}
-function showModelOutput(id,url){
-  const im=document.getElementById(id+'-img');const ph=document.getElementById(id+'-ph');
-  if(im&&url){im.src=url;im.style.display='block';}if(ph)ph.style.display='none';
-}
-async function setModelResult(id,url){
-  if(!url)return;
-  let displayUrl=url,assetRef=null;
-  if(isAssetRef(url)){
-    assetRef=url;
-    displayUrl=await resolveAssetUrl(assetRef);
-  }else if(url.startsWith('data:')){
-    try{
-      assetRef=await storeDataUrlAsset(url);
-      displayUrl=await resolveAssetUrl(assetRef);
-    }catch(e){displayUrl=url;}
-  }else if(url.startsWith('http')){
-    nodes[id].resultUrl=url;
-    delete nodes[id].resultAssetRef;
-    showModelOutput(id,url);
-    if(!restoringCanvas)scheduleCanvasSave();
-    return;
-  }
-  nodes[id].resultUrl=displayUrl;
-  nodes[id].resultAssetRef=assetRef||null;
-  showModelOutput(id,displayUrl);
-  if(!restoringCanvas)scheduleCanvasSave();
-}
-async function urlToImageBlob(url){
-  if(isAssetRef(url))url=await resolveAssetUrl(url);
-  if(url.startsWith('blob:')){
-    const r=await fetch(url);const blob=await r.blob();
-    const ext=blob.type?.includes('jpeg')?'jpg':'png';
-    return{blob,ext};
-  }
-  if(url.startsWith('data:')){
-    const[meta,b64]=url.split(',');
-    const mime=meta.match(/:(.*?);/)?.[1]||'image/png';
-    const bin=atob(b64);
-    const arr=new Uint8Array(bin.length);
-    for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
-    return{blob:new Blob([arr],{type:mime}),ext:mime.includes('jpeg')||mime.includes('jpg')?'jpg':'png'};
-  }
-  const r=await fetch(url);
-  const blob=await r.blob();
-  const ext=blob.type?.includes('jpeg')?'jpg':'png';
-  return{blob,ext};
-}
-function saveOutput(id){
-  const u=nodes[id]?.resultUrl;if(!u)return;
-  const base=(document.getElementById(id+'-title')?.textContent||id).replace(/[^\w\-]+/g,'-').replace(/-+/g,'-').replace(/^-|-$/g,'')||id;
-  urlToImageBlob(u).then(({blob,ext})=>{
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download=base+'-'+Date.now()+'.'+ext;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }).catch(()=>{
-    const a=document.createElement('a');a.href=u;a.download=base+'-'+Date.now()+'.png';a.target='_blank';a.click();
-  });
-}
-async function saveRepoAll(){
-  if(!repoImages.length)return;
-  const ordered=[...repoImages].reverse();
-  try{
-    if(window.showDirectoryPicker){
-      try{
-        const dir=await window.showDirectoryPicker();
-        for(let i=0;i<ordered.length;i++){
-          const{blob,ext}=await urlToImageBlob(ordered[i].url);
-          const fh=await dir.getFileHandle(`rnodes-history-${String(i+1).padStart(2,'0')}.${ext}`,{create:true});
-          const w=await fh.createWritable();
-          await w.write(blob);
-          await w.close();
-        }
-        return;
-      }catch(e){if(e?.name==='AbortError')return;}
-    }
-    if(!window.JSZip)throw new Error('Folder picker unavailable — reload for ZIP');
-    const zip=new JSZip();
-    for(let i=0;i<ordered.length;i++){
-      const{blob,ext}=await urlToImageBlob(ordered[i].url);
-      zip.file(`rnodes-history-${String(i+1).padStart(2,'0')}.${ext}`,blob);
-    }
-    const blob=await zip.generateAsync({type:'blob'});
-    const a=document.createElement('a');
-    a.href=URL.createObjectURL(blob);
-    a.download='rnodes-history.zip';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }catch(err){console.warn('Save all failed',err);}
-}
+function saveOutput(id){const u=nodes[id]?.resultUrl;if(!u)return;const a=document.createElement('a');a.href=u;a.download='rnodes-'+Date.now()+'.png';a.target='_blank';a.click();}
 function trainerDragOver(e,id){e.preventDefault();document.getElementById(id+'-dropzone').classList.add('drag-over');}
 function trainerDragLeave(id){document.getElementById(id+'-dropzone').classList.remove('drag-over');}
 function trainerDropFiles(e,id){e.preventDefault();document.getElementById(id+'-dropzone').classList.remove('drag-over');if(repoDragUrl){addTrainerImageFromUrl(id,repoDragUrl);repoDragUrl=null;return;}addTrainerFiles(id,[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')));}
@@ -1390,7 +872,7 @@ function trainerPickFiles(id,e){addTrainerFiles(id,[...e.target.files].filter(f=
 function addTrainerFiles(id,files){if(!trainerImages[id])trainerImages[id]=[];files.forEach(file=>{const reader=new FileReader();reader.onload=ev=>{trainerImages[id].push({id:Date.now()+'_'+Math.random(),name:file.name,dataUrl:ev.target.result});renderTrainerThumbs(id);};reader.readAsDataURL(file);});}
 function removeTrainerImage(nodeId,imgId){trainerImages[nodeId]=trainerImages[nodeId].filter(i=>i.id!==imgId);renderTrainerThumbs(nodeId);}
 function renderTrainerThumbs(id){const zone=document.getElementById(id+'-dropzone');const ph=document.getElementById(id+'-dropph');const imgs=trainerImages[id]||[];zone.querySelectorAll('.train-thumb').forEach(t=>t.remove());ph.style.display=imgs.length===0?'block':'none';imgs.forEach(img=>{const div=document.createElement('div');div.className='train-thumb';div.innerHTML=`<img src="${img.dataUrl}" alt=""><button class="rm" onclick="removeTrainerImage('${id}','${img.id}');event.stopPropagation()">×</button>`;zone.appendChild(div);});const c=document.getElementById(id+'-imgcount');if(c)c.textContent=`(${imgs.length})`;}
-async function startTraining(id){const key=getKey('model-flux');if(!key){setTrainerStatus(id,'Enter API key','err');return;}const imgs=trainerImages[id]||[];if(imgs.length<1){setTrainerStatus(id,'Add training images','err');return;}const name=document.getElementById(id+'-name')?.value?.trim()||'rnodes-lora';const trigger=document.getElementById(id+'-trigger')?.value?.trim()||'TOK';const mode=document.getElementById(id+'-mode')?.value||'general';const iters=parseInt(document.getElementById(id+'-iters')?.value||300);const btn=document.getElementById(id+'-trainbtn');btn.disabled=true;btn.classList.add('loading');setTrainerStatus(id,'Building ZIP…','running');try{if(!window.JSZip)throw new Error('JSZip not loaded');const zip=new JSZip();for(const img of imgs){const b64=img.dataUrl.split(',')[1];zip.file(img.name,b64,{base64:true});}const zipB64=await zip.generateAsync({type:'base64'});setTrainerStatus(id,`Uploading ${imgs.length} images…`,'running');const body={file_data:zipB64,finetune_comment:name,trigger_word:trigger,mode,iterations:iters,learning_rate:0.0025,captioning:true,priority:'quality',finetune_type:'full',lora_rank:32};const r=await fetch('https://api.us1.bfl.ai/v1/finetune',{method:'POST',headers:{'x-key':key,'Content-Type':'application/json','accept':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.detail||d.message||'Error '+r.status);const finetuneId=d.finetune_id||d.id||JSON.stringify(d);setTrainerStatus(id,'Training started ✓','ok');document.getElementById(id+'-result').style.display='block';document.getElementById(id+'-fid').textContent=finetuneId;nodes[id].finetuneId=finetuneId;btn.disabled=false;btn.classList.remove('loading');}catch(err){setTrainerStatus(id,err.message,'err');btn.disabled=false;btn.classList.remove('loading');}}
+async function startTraining(id){const key=getKey('model-flux');if(!key){setTrainerStatus(id,'Enter API key','err');return;}const imgs=trainerImages[id]||[];if(imgs.length<1){setTrainerStatus(id,'Add training images','err');return;}const name=document.getElementById(id+'-name')?.value?.trim()||'rnodes-lora';const trigger=document.getElementById(id+'-trigger')?.value?.trim()||'TOK';const mode=document.getElementById(id+'-mode')?.value||'general';const iters=parseInt(document.getElementById(id+'-iters')?.value||300);const btn=document.getElementById(id+'-trainbtn');btn.disabled=true;btn.classList.add('loading');setTrainerStatus(id,'Building ZIP…','running');try{if(!window.JSZip)throw new Error('JSZip not loaded');const zip=new JSZip();for(const img of imgs){const b64=img.dataUrl.split(',')[1];zip.file(img.name,b64,{base64:true});}const zipB64=await zip.generateAsync({type:'base64'});setTrainerStatus(id,`Uploading ${imgs.length} images…`,'running');const body={file_data:zipB64,finetune_comment:name,trigger_word:trigger,mode,iterations:iters,learning_rate:0.0025,captioning:true,priority:'quality',finetune_type:'full',lora_rank:32};const r=await fetch('https://api.us1.bfl.ai/v1/finetune',{method:'POST',headers:{'x-key':key,'Content-Type':'application/json','accept':'application/json'},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.detail||d.message||'Error '+r.status);const finetuneId=d.finetune_id||d.id||JSON.stringify(d);setTrainerStatus(id,'Training started ✓','ok');document.getElementById(id+'-ftid').value=finetuneId;nodes[id].finetuneId=finetuneId;btn.disabled=false;btn.classList.remove('loading');}catch(err){setTrainerStatus(id,err.message,'err');btn.disabled=false;btn.classList.remove('loading');}}
 function copyFid(id){const fid=document.getElementById(id+'-fid')?.textContent;if(!fid)return;navigator.clipboard?.writeText(fid).catch(()=>{});setTrainerStatus(id,'Copied!','ok');}
 function setTrainerStatus(id,msg,type=''){const el=document.getElementById(id+'-tstatus');if(el){el.textContent=msg;el.className='trainer-status'+(type?' '+type:'');}}
 function toggleOptions(){
@@ -1413,36 +895,17 @@ document.addEventListener('click',function(e){
     document.getElementById('options-btn')?.classList.remove('open');
   }
 });
-const KEYS_STORAGE_KEY='rnodes_keys';
-function loadKeys(){
-  try{
-    const raw=localStorage.getItem(KEYS_STORAGE_KEY);
-    if(!raw)return;
-    const k=JSON.parse(raw)||{};
-    const flux=document.getElementById('apikey-flux');
-    const nb=document.getElementById('apikey-nb');
-    const grok=document.getElementById('apikey-claude');
-    if(flux&&k.flux)flux.value=k.flux;
-    if(nb&&k.nb)nb.value=k.nb;
-    if(grok&&k.grok)grok.value=k.grok;
-  }catch(e){}
-  syncKeys(false);
-}
-function saveKeys(){
-  try{
-    localStorage.setItem(KEYS_STORAGE_KEY,JSON.stringify({
-      flux:document.getElementById('apikey-flux')?.value||'',
-      nb:document.getElementById('apikey-nb')?.value||'',
-      grok:document.getElementById('apikey-claude')?.value||''
-    }));
-  }catch(e){}
-}
-function syncKeys(persist){
+function syncKeys(){
+  // keep hidden #apikey in sync with flux key for legacy use
   const fk=document.getElementById('apikey-flux')?.value||'';
   document.getElementById('apikey').value=fk;
-  if(persist!==false)saveKeys();
+  try{const o={};['flux','nb','openai','grok'].forEach(k=>{o[k]=document.getElementById('apikey-'+k)?.value||'';});localStorage.setItem('rnodes_keys',JSON.stringify(o));}catch(e){}
 }
+(function loadKeys(){
+  try{const o=JSON.parse(localStorage.getItem('rnodes_keys')||'{}');['flux','nb','openai','grok'].forEach(k=>{const el=document.getElementById('apikey-'+k);if(el&&o[k])el.value=o[k];});document.getElementById('apikey').value=document.getElementById('apikey-flux')?.value||'';}catch(e){}
+})();
 function getKey(type){
+  if(type==='model-gpt') return document.getElementById('apikey-openai')?.value?.trim()||'';
   if(type==='model-nb') return document.getElementById('apikey-nb')?.value?.trim()||'';
   return document.getElementById('apikey-flux')?.value?.trim()||document.getElementById('apikey')?.value?.trim()||'';
 }
@@ -1563,40 +1026,20 @@ let shelfDragNodeId=null; // set when dragging a prompt node header
 
 /* ── HISTORY PERSISTENCE ── */
 const REPO_STORAGE_KEY = 'cebra_history';
-const REPO_MAX_ITEMS = 50; // cap to avoid hitting 5MB localStorage limit
+const REPO_MAX_ITEMS = 24; // cap to avoid hitting 5MB localStorage limit
 
 function persistRepo(){
   try{
-    const toSave=repoImages.slice(0,REPO_MAX_ITEMS).map(r=>({
-      id:r.id,
-      assetRef:r.assetRef||null,
-      url:(!r.assetRef&&r.url?.startsWith('http'))?r.url:null
-    }));
-    localStorage.setItem(REPO_STORAGE_KEY,JSON.stringify(toSave));
+    // trim to max items before saving
+    const toSave = repoImages.slice(0, REPO_MAX_ITEMS);
+    localStorage.setItem(REPO_STORAGE_KEY, JSON.stringify(toSave));
   }catch(e){
-    if(e.name==='QuotaExceededError'||e.code===22){
-      repoImages=repoImages.slice(0,Math.floor(repoImages.length*0.7));
-      try{persistRepo();}catch(e2){}
+    // If storage is full, trim older items and retry
+    if(e.name === 'QuotaExceededError' || e.code === 22){
+      repoImages = repoImages.slice(0, Math.floor(repoImages.length * 0.7));
+      try{ localStorage.setItem(REPO_STORAGE_KEY, JSON.stringify(repoImages)); }catch(e2){}
     }
   }
-}
-async function loadRepo(){
-  try{
-    const saved=localStorage.getItem(REPO_STORAGE_KEY);
-    if(!saved)return;
-    const items=JSON.parse(saved)||[];
-    repoImages=[];
-    for(const r of items){
-      const entry={id:r.id,assetRef:r.assetRef||null,url:''};
-      if(r.assetRef)entry.url=await resolveAssetUrl(r.assetRef);
-      else if(r.url?.startsWith('http'))entry.url=r.url;
-      else if(r.url?.startsWith('data:')){
-        try{entry.assetRef=await storeDataUrlAsset(r.url);entry.url=await resolveAssetUrl(entry.assetRef);}
-        catch(e){entry.url=r.url;}
-      }else if(r.url)entry.url=r.url;
-      if(entry.url)repoImages.push(entry);
-    }
-  }catch(e){repoImages=[];}
 }
 
 /* ── LIGHTBOX ── */
@@ -1638,7 +1081,6 @@ function toggleSeedLock(id){
   n.seedLocked=!n.seedLocked;
   const btn=document.getElementById(id+'-seedlock');
   if(btn)btn.classList.toggle('locked',n.seedLocked);
-  scheduleCanvasSave();
 }
 function rollSeed(id){
   const inp=document.getElementById(id+'-seed');
@@ -1649,258 +1091,60 @@ function rollSeedEl(elId){
   if(inp)inp.value=Math.floor(Math.random()*9999999999);
 }
 
-/* ── ASSISTANT NODE ── */
-function assistantRefTag(i){return '@'+String(i+1).padStart(2,'0');}
-
-function assistantNodeHTML(id,num){
-  return `<div class="asst-float-toolbar" id="${id}-ftb">
-    <button class="asst-ftb-btn" onclick="runAssistant('${id}')" title="Run"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 2l7 4-7 4V2z" fill="currentColor"/></svg></button>
-    <span class="asst-ftb-sep"></span>
-    <button class="asst-ftb-btn" onclick="assistantCopy('${id}')" title="Copy text"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="M2 8V3a1 1 0 011-1h5" stroke="currentColor" stroke-width="1.1"/></svg></button>
-    <button class="asst-ftb-btn" onclick="assistantExpand('${id}')" title="Expand editor"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 7V2h5M7 5l3-3M5 7l3 3M10 5v5H5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
-    <button class="asst-ftb-btn" onclick="duplicateAssistant('${id}')" title="Duplicate"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="3" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/><rect x="5" y="1" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/></svg></button>
-    <span class="asst-ftb-sep"></span>
-    <button class="asst-ftb-btn danger" onclick="removeNode('${id}')" title="Delete"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4h6M5 4V3h2v1M4 4l.5 6h3L8 4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
-  </div>
-  <div class="asst-label" data-node="${id}">
-    <span class="asst-label-icon"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1l1.2 3.6L12 5.8l-2.8 2.1.9 3.5L7 9.8 3.9 11.4l.9-3.5L2 5.8l3.8-1.2L7 1z" stroke="currentColor" stroke-width="1" fill="none"/></svg></span>
-    <span class="asst-label-text">Assistant #${num}</span>
-    <button class="node-close" onclick="removeNode('${id}')">×</button>
-  </div>
-  <div class="asst-card">
-    <div class="asst-card-inner">
-      <div class="asst-side" id="${id}-ref-ports"></div>
-      <div class="asst-body">
-        <div class="asst-topbar">
-          <div class="asst-topbar-left">
-            <span class="asst-img-badge" id="${id}-imgbadge"><svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="1" y="2" width="9" height="7" rx="1" stroke="currentColor" stroke-width="1"/><circle cx="4" cy="5" r="1" fill="currentColor"/></svg><span class="asst-img-count" id="${id}-imgcount">0</span></span>
-            <span class="asst-label-icon" style="opacity:0.6"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1l1 3 3 1-2 2 .5 3L6 8 3.5 10l.5-3-2-2 3-1L6 1z" stroke="#7eb8f7" stroke-width="0.9" fill="none"/></svg></span>
-          </div>
-          <div class="asst-topbar-right">
-            <button class="asst-icon-btn" onclick="assistantCopy('${id}')" title="Copy"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="4" y="4" width="6" height="6" rx="1" stroke="currentColor" stroke-width="1.1"/><path d="M2 8V3a1 1 0 011-1h5" stroke="currentColor" stroke-width="1.1"/></svg></button>
-            <button class="asst-icon-btn" onclick="assistantExpand('${id}')" title="Expand"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 7V2h5M7 5l3-3M5 7l3 3M10 5v5H5" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
-          </div>
-        </div>
-        <div class="asst-editor-wrap">
-          <div class="asst-editor" id="${id}-editor" contenteditable="true" data-placeholder="Write instruction before : — Grok adds the prompt after. Use @01 @02 for wired images"></div>
-        </div>
-        <div class="asst-settings-panel" id="${id}-settings">
-          <div class="node-field" style="margin:0"><div class="node-label">Task</div>
-            <select class="node-select" id="${id}-task"><option value="describe">Describe → prompt</option><option value="blend">Blend concepts</option><option value="style">Extract style</option><option value="improve">Improve instruction</option></select>
-          </div>
-          <div class="node-field" style="margin:0"><div class="node-label">Length</div>
-            <select class="node-select" id="${id}-length"><option value="short">Short</option><option value="medium" selected>Medium</option><option value="long">Long</option></select>
-          </div>
-        </div>
-        <div class="asst-footer">
-          <select class="asst-model-select" id="${id}-model" onclick="event.stopPropagation()">
-            <option value="grok-4-fast">Grok 4 Fast</option>
-            <option value="grok-2-vision-1212">Grok 2 Vision</option>
-          </select>
-          <button class="asst-icon-btn" onclick="toggleAssistantSettings('${id}');event.stopPropagation()" title="Settings"><svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="2" stroke="currentColor" stroke-width="1.1"/><path d="M6.5 1v2M6.5 10v2M1 6.5h2M10 6.5h2M2.8 2.8l1.4 1.4M8.8 8.8l1.4 1.4M2.8 10.2l1.4-1.4M8.8 4.2l1.4-1.4" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"/></svg></button>
-          <div class="asst-export-wrap">
-            <button class="asst-export-btn" onclick="toggleAssistantExport('${id}');event.stopPropagation()">Export as text <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 2.5L4 5.5L7 2.5" stroke="currentColor" stroke-width="1.2"/></svg></button>
-            <div class="asst-export-menu" id="${id}-exportmenu">
-              <button class="asst-export-item" onclick="assistantExportCopy('${id}')">Copy to clipboard</button>
-              <button class="asst-export-item" onclick="assistantExportDownload('${id}')">Download .txt</button>
-            </div>
-          </div>
-          <button class="asst-play-btn" id="${id}-runbtn" onclick="runAssistant('${id}')"><div class="spin"></div><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 2.5l8 4.5-8 4.5V2.5z" fill="currentColor"/></svg></button>
-        </div>
-      </div>
-    </div>
-    <div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out"></div>
-    <span class="asst-out-badge">T</span>
-  </div>
-  <div class="node-status" id="${id}-status"></div>`;
+/* ── LLM PROMPT EXPANDER ── */
+const ASSISTANT_LLMS={
+  chatgpt:{label:'ChatGPT',url:'https://api.openai.com/v1/chat/completions',key:'apikey-openai',keyName:'OpenAI',models:[['gpt-4o-mini','GPT-4o mini'],['gpt-4o','GPT-4o'],['gpt-4.1','GPT-4.1']]},
+  grok:{label:'Grok',url:'https://api.x.ai/v1/chat/completions',key:'apikey-grok',keyName:'xAI',models:[['grok-4','Grok 4'],['grok-4-fast','Grok 4 Fast']]}
+};
+const ASSISTANT_SYS={
+  free:"You are a helpful assistant for an architect making AI images. Answer concisely. If images are attached, use them. Output only the requested text, no preamble.",
+  expand:"You are an expert AI image prompt writer. Expand the user's short prompt into a rich, detailed image generation prompt of 2-4 sentences. Output ONLY the prompt, no explanation, no quotes.",
+  describe:"You write image generation prompts. Describe the attached image(s) precisely as a prompt another model could use to recreate them: subject, composition, materials, lighting, colour, mood, camera. Output ONLY the prompt, no explanation, no quotes.",
+  mood:"You are given two images. Image 1 is the MOOD REFERENCE. Image 2 is the TARGET render. Analyse the reference's lighting and atmosphere precisely: time of day, light direction and colour temperature, sky and cloud condition, weather and ground wetness, contrast, colour grade, haze, practical/interior glow. Then write one image-editing prompt (4-7 sentences) that applies exactly that mood and lighting to the target, while explicitly preserving the target's geometry, composition, camera angle, materials and subject. Do not describe the reference's subject matter. Output ONLY the prompt, no explanation, no quotes."
+};
+function onAssistantLLMChange(id){
+  const llm=ASSISTANT_LLMS[document.getElementById(id+'-llm')?.value||'chatgpt'];const sel=document.getElementById(id+'-model');if(!sel)return;
+  sel.innerHTML=llm.models.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
 }
-
-function getAssistantEditorText(id){
-  const ed=document.getElementById(id+'-editor');if(!ed)return'';
-  let t='';
-  ed.childNodes.forEach(n=>{
-    if(n.nodeType===3)t+=n.textContent;
-    else if(n.classList?.contains('asst-mention'))t+=n.textContent;
-    else if(n.classList?.contains('asst-sep'))t+=':';
-    else if(n.nodeName==='BR')t+='\n';
-    else if(n.nodeName==='DIV'&&!n.classList?.length)t+=(t&&t.slice(-1)!=='\n'?'\n':'')+getAssistantEditorTextFromEl(n);
-    else t+=n.textContent||'';
-  });
-  return t.trim();
+function pushAssistantText(id){
+  const txt=document.getElementById(id+'-out')?.value||'';
+  connections.filter(c=>c.fromNode===id&&nodes[c.toNode]?.type==='prompt').forEach(c=>{const ta=document.getElementById(c.toNode+'-prompt');if(ta&&txt)ta.value=txt;});
 }
-function getAssistantEditorTextFromEl(el){let t='';el.childNodes.forEach(n=>{if(n.nodeType===3)t+=n.textContent;else if(n.classList?.contains('asst-mention'))t+=n.textContent;else if(n.classList?.contains('asst-sep'))t+=':';else if(n.nodeName==='BR')t+='\n';else t+=n.textContent||'';});return t;}
-
-function splitAssistantText(text){
-  const t=(text||'').trim();
-  const i=t.indexOf(':');
-  if(i<0)return{instruction:t,prompt:''};
-  return{instruction:t.slice(0,i).trim(),prompt:t.slice(i+1).trim()};
-}
-function getAssistantInstruction(id){
-  const{instruction}=splitAssistantText(getAssistantEditorText(id));
-  return instruction||getAssistantEditorText(id);
-}
-function getAssistantModelPrompt(id){
-  const{prompt}=splitAssistantText(getAssistantEditorText(id));
-  return prompt||'';
-}
-
-function setAssistantEditorHTML(id,text){
-  const ed=document.getElementById(id+'-editor');if(!ed)return;
-  ed.innerHTML=formatAssistantMentions(text||'');
-  nodes[id].expandedPrompt=getAssistantModelPrompt(id)||text||'';
-  if(!restoringCanvas)scheduleCanvasSave();
-}
-function setAssistantEditorWithPrompt(id,instruction,prompt){
-  const inst=(instruction||'').trim();
-  const prm=(prompt||'').trim();
-  setAssistantEditorHTML(id,prm?`${inst}: ${prm}`:inst);
-}
-
-function formatAssistantMentionSegment(text){
-  return escHtml(text).replace(/(@\d{2})/g,'<span class="asst-mention" contenteditable="false">$1</span>').replace(/\n/g,'<br>');
-}
-function formatAssistantMentions(text){
-  const t=(text||'').trim();
-  const i=t.indexOf(':');
-  if(i<0)return formatAssistantMentionSegment(t);
-  const inst=t.slice(0,i).trim();
-  const prm=t.slice(i+1).trim();
-  return formatAssistantMentionSegment(inst)+'<span class="asst-sep">:</span> '+formatAssistantMentionSegment(prm);
-}
-
-function insertAssistantMention(id,tag){
-  const ed=document.getElementById(id+'-editor');if(!ed)return;
-  ed.focus();
-  const span=document.createElement('span');
-  span.className='asst-mention';span.contentEditable='false';span.textContent=tag;
-  const sel=window.getSelection();
-  if(sel.rangeCount&&ed.contains(sel.anchorNode)){
-    const range=sel.getRangeAt(0);
-    range.collapse(false);range.insertNode(span);
-    range.setStartAfter(span);range.collapse(true);sel.removeAllRanges();sel.addRange(range);
-  }else ed.appendChild(span);
-  nodes[id].expandedPrompt=getAssistantEditorText(id);
-}
-
-function updateAssistantImageBadge(id){
-  let wired=0;
-  (modelRefPorts[id]||[]).forEach(p=>{if(connections.find(c=>c.toNode===id&&c.toPort===p.portId))wired++;});
-  const el=document.getElementById(id+'-imgcount');if(el)el.textContent=wired;
-}
-
-function toggleAssistantSettings(id){document.getElementById(id+'-settings')?.classList.toggle('open');}
-function toggleAssistantExport(id){
-  const m=document.getElementById(id+'-exportmenu');
-  document.querySelectorAll('.asst-export-menu.open').forEach(x=>{if(x!==m)x.classList.remove('open');});
-  m?.classList.toggle('open');
-}
-function assistantCopy(id){
-  const t=getAssistantModelPrompt(id)||getAssistantEditorText(id)||'';
-  if(!t){setNodeStatus(id,'Nothing to copy — run Assistant first','err');return;}
-  navigator.clipboard?.writeText(t).then(()=>setNodeStatus(id,'Copied prompt ✓','ok')).catch(()=>setNodeStatus(id,'Copy failed','err'));
-}
-function assistantExportCopy(id){toggleAssistantExport(id);assistantCopy(id);}
-function assistantExportDownload(id){
-  toggleAssistantExport(id);
-  const t=getAssistantModelPrompt(id)||getAssistantEditorText(id)||'';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain'}));
-  a.download='rnodes-assistant-'+Date.now()+'.txt';a.click();URL.revokeObjectURL(a.href);
-}
-function assistantExpand(id){
-  asstModalNodeId=id;
-  const ed=document.getElementById('asst-modal-editor');
-  const title=document.getElementById('asst-modal-title');
-  const num=nodes[id]?.asstNum||'';
-  if(title)title.textContent='Assistant #'+(num||'');
-  if(ed)ed.innerHTML=document.getElementById(id+'-editor')?.innerHTML||'';
-  document.getElementById('asst-modal')?.classList.add('open');
-}
-function closeAsstModal(){document.getElementById('asst-modal')?.classList.remove('open');asstModalNodeId=null;}
-function asstModalBackdrop(e){if(e.target.id==='asst-modal')closeAsstModal();}
-function saveAsstModal(){
-  if(!asstModalNodeId)return;
-  const modalEd=document.getElementById('asst-modal-editor');
-  const text=getAssistantEditorTextFromEl(modalEd);
-  setAssistantEditorHTML(asstModalNodeId,text);
-  closeAsstModal();setNodeStatus(asstModalNodeId,'Updated ✓','ok');
-}
-function duplicateAssistant(id){
-  const n=nodes[id];if(!n)return;
-  const text=getAssistantEditorText(id);
-  const newId=addNode('assistant',n.x+40,n.y+40);
-  setTimeout(()=>{
-    setAssistantEditorHTML(newId,text);
-    const task=document.getElementById(id+'-task')?.value;
-    const len=document.getElementById(id+'-length')?.value;
-    const model=document.getElementById(id+'-model')?.value;
-    if(task)document.getElementById(newId+'-task').value=task;
-    if(len)document.getElementById(newId+'-length').value=len;
-    if(model)document.getElementById(newId+'-model').value=model;
-    (modelRefPorts[id]||[]).forEach(()=>addRefPort(newId));
-  },50);
-}
-
-function getAssistantWiredImages(id){
-  const imgs=[];
-  (modelRefPorts[id]||[]).forEach((p,i)=>{
-    const conn=connections.find(c=>c.toNode===id&&c.toPort===p.portId);
-    if(conn){
-      const from=nodes[conn.fromNode];
-      const im=document.getElementById(conn.fromNode+'-img');
-      const src=im?.src||(from?.resultUrl)||'';
-      if(src&&(src.startsWith('data:')||src.startsWith('http')||src.startsWith('blob:')||isAssetRef(src)))
-        imgs.push({tag:assistantRefTag(i),src});
-    }
-  });
-  return imgs;
-}
-
 async function runAssistant(id){
-  const grokKey=document.getElementById('apikey-claude')?.value?.trim();
-  if(!grokKey){setNodeStatus(id,'Add Grok key in Options → Keys','err');return;}
-  const wired=getAssistantWiredImages(id);
-  const instruction=getAssistantInstruction(id)||'';
-  if(!wired.length&&!instruction){setNodeStatus(id,'Wire an image or write an instruction','err');return;}
-  const task=document.getElementById(id+'-task')?.value||'describe';
-  const length=document.getElementById(id+'-length')?.value||'medium';
-  const model=document.getElementById(id+'-model')?.value||'grok-4-fast';
-  const lengthGuide={short:'1-2 sentences',medium:'2-4 sentences',long:'4-6 sentences'};
-  const taskGuide={
-    describe:'Look at the provided image(s) and write a single, vivid image-generation prompt that captures their subject, composition, lighting, mood and style.',
-    blend:'Look at the provided images and write one image-generation prompt that blends them into a coherent scene. Preserve composition, camera angle and subject geometry from the primary reference; borrow lighting, palette and environment from the others as instructed.',
-    style:'Analyze the visual style of the provided image(s) — palette, lighting, lens, mood, rendering — and write an image-generation prompt that captures that STYLE so it can be applied to new subjects.',
-    improve:'Take the user instruction and the provided image(s) as reference, and rewrite the instruction into a richer, more effective image-generation prompt. Preserve the user\'s core intent and any explicit constraints (what to keep vs what to change).'
-  };
-  const tagList=wired.map(w=>w.tag).join(', ');
-  const mentionNote=tagList?` When referring to specific images in your output, use these exact tags: ${tagList}.`:'';
-  const systemPrompt=`You are an expert AI image prompt writer. ${taskGuide[task]} The prompt should be ${lengthGuide[length]} long.${mentionNote} Output ONLY the final prompt — no preamble, no explanation, no quotes.`;
-
-  const btn=document.getElementById(id+'-runbtn');
-  btn.disabled=true;btn.classList.add('loading');setNodeStatus(id,wired.length?`Analyzing ${wired.length} image(s)…`:'Writing…');
-
-  const content=[];
-  for(const w of wired){
-    const grokUrl=await imageSrcForGrok(w.src);
-    if(grokUrl)content.push({type:'image_url',image_url:{url:grokUrl}});
+  const llm=ASSISTANT_LLMS[document.getElementById(id+'-llm')?.value||'chatgpt'];
+  const key=document.getElementById(llm.key)?.value?.trim();
+  if(!key){setNodeStatus(id,`Add ${llm.keyName} key in Options → Keys`,'err');return;}
+  const model=document.getElementById(id+'-model')?.value;
+  const preset=document.getElementById(id+'-preset')?.value||'free';
+  const input=document.getElementById(id+'-input')?.value?.trim()||'';
+  const imgs=[];
+  for(const p of (modelRefPorts[id]||[])){
+    const conn=connections.find(c=>c.toNode===id&&c.toPort===p.portId);if(!conn)continue;
+    const el=document.getElementById(conn.fromNode+'-img');
+    if(el&&el.src&&el.style.display!=='none'){
+      const du=await toDataUrl(el.src,1024,0.85);
+      if(!du){setNodeStatus(id,'Cannot read image (CORS) — use an uploaded/History image','err');return;}
+      imgs.push(du);
+    }
   }
-  if(wired.length&&!content.length){setNodeStatus(id,'Could not read wired image','err');btn.disabled=false;btn.classList.remove('loading');return;}
-  let userText=instruction||'Describe and turn into a prompt.';
-  if(wired.length)userText+=`\n\n(Image tags: ${wired.map(w=>w.tag+' = image '+(wired.indexOf(w)+1)).join(', ')})`;
-  content.push({type:'text',text:userText});
-
+  if(preset==='mood'&&imgs.length<2){setNodeStatus(id,'Mood transfer needs 2 images: mood reference first, your render second','err');return;}
+  if(preset==='describe'&&imgs.length<1){setNodeStatus(id,'Connect at least 1 image','err');return;}
+  if(!input&&!imgs.length){setNodeStatus(id,'Enter a prompt or connect an image','err');return;}
+  let txt=input||(preset==='mood'?'Apply the mood and lighting of image 1 to image 2.':'Write the prompt.');
+  if(imgs.length)txt+='\n\n'+imgs.map((_,i)=>`Image ${i+1}${preset==='mood'?(i===0?' (mood reference)':i===1?' (target render)':''):''} attached.`).join(' ');
+  const content=imgs.length?[{type:'text',text:txt},...imgs.map(u=>({type:'image_url',image_url:{url:u}}))]:txt;
+  const btn=document.getElementById(id+'-runbtn');btn.disabled=true;btn.classList.add('loading');
+  setNodeStatus(id,`Asking ${llm.label}${imgs.length?` (${imgs.length} image${imgs.length>1?'s':''})`:''}…`);
   try{
-    const resp=await fetch('https://api.x.ai/v1/chat/completions',{
-      method:'POST',
-      headers:{'Content-Type':'application/json','Authorization':'Bearer '+grokKey},
-      body:JSON.stringify({model,max_tokens:500,messages:[{role:'system',content:systemPrompt},{role:'user',content}]})
-    });
+    const body={model,messages:[{role:'system',content:ASSISTANT_SYS[preset]},{role:'user',content}]};
+    const resp=await fetch(llm.url,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify(body)});
     const d=await resp.json();
     if(!resp.ok)throw new Error(d.error?.message||d.error||'API error '+resp.status);
-    const out=d.choices?.[0]?.message?.content||'';
-    setAssistantEditorWithPrompt(id,instruction,out);
+    const out=(d.choices?.[0]?.message?.content||'').trim();
+    const ta=document.getElementById(id+'-out');if(ta)ta.value=out;
+    nodes[id].expandedPrompt=out;pushAssistantText(id);
     setNodeStatus(id,'Done ✓','ok');
-  }catch(err){setNodeStatus(id,err.message,'err');}
+  }catch(err){setNodeStatus(id,String(err.message||err),'err');}
   btn.disabled=false;btn.classList.remove('loading');
 }
 
@@ -1945,24 +1189,23 @@ function saveAbOutput(id,side){
 function renderVariationGrid(id){
   const grid=document.getElementById(id+'-grid');if(!grid)return;
   const count=parseInt(document.getElementById(id+'-count')?.value||4);
-  const prev=variationResults[id]||[];
   grid.innerHTML='';
-  variationResults[id]=new Array(count).fill(null);
   for(let i=0;i<count;i++){
-    if(prev[i])variationResults[id][i]=prev[i];
     const cell=document.createElement('div');cell.className='variation-thumb';cell.id=id+'-vt'+i;
-    const url=variationResults[id][i];
-    cell.innerHTML=`<span class="vph" style="${url?'display:none':''}">${i+1}</span>${url?`<img src="${url}" style="display:block">`:''}<div class="vprog" id="${id}-vp${i}" style="${url?'width:100%':''}"></div>`;
+    cell.innerHTML=`<span class="vph">${i+1}</span><div class="vprog" id="${id}-vp${i}"></div>`;
     cell.addEventListener('click',()=>{const r=variationResults[id]?.[i];if(r)openLightbox(repoImages.findIndex(x=>x.url===r));});
     grid.appendChild(cell);
   }
+  variationResults[id]=new Array(count).fill(null);
 }
 async function runVariation(id){
   const key=getKey('model-flux');if(!key){setNodeStatus(id,'Enter API key','err');return;}
   const imgConn=connections.find(c=>c.toNode===id&&c.toPort==='img');
   if(!imgConn){setNodeStatus(id,'Connect an image input','err');return;}
   const srcImg=document.getElementById(imgConn.fromNode+'-img');
-  if(!srcImg||!srcImg.src.startsWith('data:')){setNodeStatus(id,'Source image not loaded','err');return;}
+  if(!srcImg||!srcImg.src||srcImg.style.display==='none'){setNodeStatus(id,'Source image not loaded','err');return;}
+  const srcData=await toDataUrl(srcImg.src);
+  if(!srcData){setNodeStatus(id,'Cannot read source image (CORS) — drop it from History or upload instead','err');return;}
   const model=document.getElementById(id+'-model')?.value||'flux-2-pro';
   const count=parseInt(document.getElementById(id+'-count')?.value||4);
   const strength=parseFloat(document.getElementById(id+'-sv')?.textContent||0.7);
@@ -1975,7 +1218,7 @@ async function runVariation(id){
     const seed=Math.floor(Math.random()*9999999999);
     const prog=document.getElementById(id+'-vp'+i);
     try{
-      const body={prompt,image_prompt:srcImg.src,image_prompt_strength:strength,seed,width:768,height:768,steps:25};
+      const body={prompt,image_prompt:srcData,image_prompt_strength:strength,seed,width:768,height:768,steps:25};
       const r=await fetch(`https://api.bfl.ai/v1/${model}`,{method:'POST',headers:{'x-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)});
       const d=await r.json();if(!r.ok)throw new Error(d.detail||'Error');
       const pollingUrl=d.polling_url||`https://api.bfl.ai/v1/get_result?id=${d.id}`;
@@ -1993,6 +1236,68 @@ async function runVariation(id){
   setNodeStatus(id,'All variations done ✓','ok');btn.disabled=false;btn.classList.remove('loading');
 }
 
+/* ── QUEUE NODE ── */
+function queueAddSlot(nodeId){
+  if(!queuePorts[nodeId])queuePorts[nodeId]=[];
+  const slotIdx=queuePorts[nodeId].length;
+  const portId=`q${slotIdx}`;
+  queuePorts[nodeId].push({portId});
+  renderQueuePorts(nodeId);
+}
+function renderQueuePorts(nodeId){
+  const c=document.getElementById(nodeId+'-queue-ports');if(!c)return;
+  c.innerHTML='';
+  (queuePorts[nodeId]||[]).forEach((p,i)=>{
+    const row=document.createElement('div');row.className='queue-in-row';
+    row.innerHTML=`<div class="port-dot" id="port-${nodeId}-${p.portId}-in" data-node="${nodeId}" data-port="${p.portId}" data-dir="in" data-porttype="queue"></div><span class="port-lbl" style="font-size:9px;color:#555;padding-left:4px">slot ${i+1}</span>`;
+    c.appendChild(row);bindPortEvents(row.querySelector('.port-dot'));
+  });
+  renderQueueList(nodeId);
+  setTimeout(()=>drawWires(),20);
+}
+function renderQueueList(nodeId){
+  const list=document.getElementById(nodeId+'-list');if(!list)return;
+  const ports=queuePorts[nodeId]||[];
+  const connected=ports.filter(p=>connections.find(conn=>conn.toNode===nodeId&&conn.toPort===p.portId));
+  if(!connected.length){list.innerHTML='<div class="queue-empty">No models connected</div>';return;}
+  list.innerHTML='';
+  connected.forEach((p,i)=>{
+    const conn=connections.find(conn=>conn.toNode===nodeId&&conn.toPort===p.portId);
+    const srcNode=conn?nodes[conn.fromNode]:null;
+    const name=srcNode?document.getElementById(conn.fromNode+'-title')?.textContent||conn.fromNode:'—';
+    const div=document.createElement('div');div.className='queue-item pending';div.id=nodeId+'-qi-'+p.portId;
+    div.innerHTML=`<div class="qi-dot"></div><span class="qi-name">${name}</span><span class="qi-status" id="${nodeId}-qis-${p.portId}">pending</span>`;
+    list.appendChild(div);
+  });
+}
+async function runQueue(nodeId){
+  const btn=document.getElementById(nodeId+'-runbtn');btn.disabled=true;
+  setNodeStatus(nodeId,'Running queue…');
+  renderQueueList(nodeId);
+  const ports=queuePorts[nodeId]||[];
+  const connected=ports.filter(p=>connections.find(conn=>conn.toNode===nodeId&&conn.toPort===p.portId));
+  for(const p of connected){
+    const conn=connections.find(conn=>conn.toNode===nodeId&&conn.toPort===p.portId);
+    if(!conn)continue;
+    const srcId=conn.fromNode;
+    const item=document.getElementById(nodeId+'-qi-'+p.portId);
+    const stEl=document.getElementById(nodeId+'-qis-'+p.portId);
+    if(item){item.className='queue-item running';}
+    if(stEl)stEl.textContent='running…';
+    try{
+      await runModel(srcId);
+      if(item)item.className='queue-item done';
+      if(stEl)stEl.textContent='done ✓';
+    }catch(err){
+      if(item)item.className='queue-item err';
+      if(stEl)stEl.textContent='failed';
+    }
+    // small gap between runs
+    await new Promise(r=>setTimeout(r,500));
+  }
+  setNodeStatus(nodeId,'Queue complete ✓','ok');btn.disabled=false;
+}
+
 function syncRefWeight(nodeId, val){
   const v = Math.min(1, Math.max(0, parseFloat(val)||0));
   const slider = document.getElementById(nodeId+'-weight');
@@ -2000,415 +1305,28 @@ function syncRefWeight(nodeId, val){
   if(slider) slider.value = v;
   if(num) num.value = v.toFixed(2);
 }
-function snapshotPositions(ids){
-  const snap={};
-  (ids||Object.keys(nodes)).forEach(id=>{if(nodes[id])snap[id]={x:nodes[id].x,y:nodes[id].y};});
-  return snap;
-}
-function positionsChanged(before){
-  return Object.keys(before).some(id=>nodes[id]&&(nodes[id].x!==before[id].x||nodes[id].y!==before[id].y));
-}
-function applyPositions(snap){
-  Object.entries(snap).forEach(([id,pos])=>{
-    if(!nodes[id])return;
-    nodes[id].x=pos.x;nodes[id].y=pos.y;
-    const el=document.getElementById(id);
-    if(el){el.style.left=pos.x+'px';el.style.top=pos.y+'px';}
-  });
-  drawWires();scheduleCanvasSave();
-}
-function pushPositionUndo(beforeSnap){
-  const snap=beforeSnap||snapshotPositions();
-  if(positionUndoStack.length&&JSON.stringify(positionUndoStack[positionUndoStack.length-1])===JSON.stringify(snap))return;
-  positionUndoStack.push(snap);
-  if(positionUndoStack.length>POSITION_UNDO_MAX)positionUndoStack.shift();
-  positionRedoStack.length=0;
-}
-function undoPositions(){
-  if(!positionUndoStack.length){flashSaveHint('Nothing to undo');return;}
-  positionRedoStack.push(snapshotPositions());
-  applyPositions(positionUndoStack.pop());
-  flashSaveHint('Undo move');
-}
-function redoPositions(){
-  if(!positionRedoStack.length){flashSaveHint('Nothing to redo');return;}
-  positionUndoStack.push(snapshotPositions());
-  applyPositions(positionRedoStack.pop());
-  flashSaveHint('Redo move');
-}
-function flashSaveHint(){}
-function getNodeLayoutSize(id){
-  const el=document.getElementById(id);
-  const type=nodes[id]?.type;
-  const w=el?.offsetWidth||(type==='assistant'?400:type==='ab-split'?480:300);
-  const h=el?.offsetHeight||(type==='model-flux'||type==='model-nb'?520:type==='assistant'?380:280);
-  return{w,h};
-}
-function getConnectedComponents(){
-  const ids=Object.keys(nodes);
-  const adj={};
-  ids.forEach(id=>adj[id]=new Set());
-  connections.forEach(c=>{
-    if(nodes[c.fromNode]&&nodes[c.toNode]){adj[c.fromNode].add(c.toNode);adj[c.toNode].add(c.fromNode);}
-  });
-  const seen=new Set(),comps=[];
-  ids.forEach(start=>{
-    if(seen.has(start))return;
-    const comp=[],q=[start];
-    seen.add(start);
-    while(q.length){
-      const id=q.shift();
-      comp.push(id);
-      adj[id].forEach(n=>{if(!seen.has(n)){seen.add(n);q.push(n);}});
-    }
-    comps.push(comp);
-  });
-  return comps;
-}
-function layoutComponent(compIds,originX,originY){
-  const preds={},succs={};
-  compIds.forEach(id=>{preds[id]=[];succs[id]=[];});
-  connections.forEach(c=>{
-    if(compIds.includes(c.fromNode)&&compIds.includes(c.toNode)){
-      succs[c.fromNode].push(c.toNode);
-      preds[c.toNode].push(c.fromNode);
-    }
-  });
-  const layer={};
-  const typeRank={prompt:0,ref:0,'llm-expand':1,assistant:2,'ab-split':3,lora:3,trainer:4,variation:4,batch:5,'model-flux':6,'model-nb':6,'queue-ctrl':7};
-  const assignLayer=(id,vis)=>{
-    if(vis.has(id))return;
-    vis.add(id);
-    const pl=preds[id].map(p=>layer[p]??0);
-    layer[id]=pl.length?Math.max(...pl)+1:(typeRank[nodes[id]?.type]??3);
-    succs[id].forEach(s=>assignLayer(s,vis));
-  };
-  compIds.filter(id=>!preds[id].length).forEach(s=>assignLayer(s,new Set()));
-  compIds.forEach(id=>{if(layer[id]==null)layer[id]=typeRank[nodes[id]?.type]??4;});
-  const byLayer={};
-  compIds.forEach(id=>{(byLayer[layer[id]]=byLayer[layer[id]]||[]).push(id);});
-  Object.values(byLayer).forEach(list=>{
-    for(let pass=0;pass<4;pass++){
-      list.sort((a,b)=>{
-        const bary=id=>{
-          const ps=preds[id].filter(p=>(layer[p]??0)<(layer[id]??0));
-          if(!ps.length)return nodes[id]?.y??0;
-          return ps.reduce((s,p)=>s+(nodes[p]?.y??0),0)/ps.length;
-        };
-        return bary(a)-bary(b)||(nodes[a]?.y??0)-(nodes[b]?.y??0);
-      });
-    }
-  });
-  const colGap=56,rowGap=36;
-  let x=originX,maxRight=originX,maxBottom=originY;
-  Object.keys(byLayer).map(Number).sort((a,b)=>a-b).forEach(L=>{
-    let y=originY,colW=0;
-    byLayer[L].forEach(id=>{
-      const{w,h}=getNodeLayoutSize(id);
-      colW=Math.max(colW,w);
-      const el=document.getElementById(id);
-      if(el){el.style.left=x+'px';el.style.top=y+'px';}
-      nodes[id].x=x;nodes[id].y=y;
-      y+=h+rowGap;
-      maxBottom=Math.max(maxBottom,y);
-      maxRight=Math.max(maxRight,x+w);
-    });
-    x+=colW+colGap;
-  });
-  return{w:maxRight-originX,h:maxBottom-originY+rowGap};
-}
-function autoLayout(){
-  const ids=Object.keys(nodes);
-  if(!ids.length)return;
-  pushPositionUndo();
-  const comps=getConnectedComponents().sort((a,b)=>b.length-a.length);
-  let y=50;
-  const compGap=90;
-  comps.forEach(comp=>{
-    const bounds=layoutComponent(comp,50,y);
-    y+=bounds.h+compGap;
-  });
-  drawWires();
-  scheduleCanvasSave();
-  flashSaveHint('Layout applied');
-}
+function autoLayout(){const order=['prompt','assistant','ab-split','ref','trainer','variation','batch','model-flux','model-gpt','model-nb','queue-ctrl'];const byType={};Object.entries(nodes).forEach(([id,n])=>{if(!byType[n.type])byType[n.type]=[];byType[n.type].push(id);});let col=0;order.forEach(t=>{if(!byType[t])return;byType[t].forEach((id,i)=>{const x=col*290+20,y=i*360+50;const el=document.getElementById(id);el.style.left=x+'px';el.style.top=y+'px';nodes[id].x=x;nodes[id].y=y;});col++;});drawWires();}
 
-/* ── CANVAS AUTOSAVE ── */
-function gv(suffix,id){const el=document.getElementById(id+'-'+suffix);return el?el.value:null;}
-function collectNodeSnapshot(id){
-  const n=nodes[id];if(!n)return null;
-  const d={id,type:n.type,x:n.x,y:n.y};
-  if(n.asstNum!=null)d.asstNum=n.asstNum;
-  if(n.resultAssetRef)d.resultAssetRef=n.resultAssetRef;
-  else if(n.resultUrl?.startsWith('http'))d.resultUrl=n.resultUrl;
-  if(n.seedLocked)d.seedLocked=true;
-  if(n.expandedPrompt)d.expandedPrompt=n.expandedPrompt;
-  if(n.finetuneId)d.finetuneId=n.finetuneId;
-  switch(n.type){
-    case 'prompt':d.prompt=gv('prompt',id);d.neg=gv('neg',id);break;
-    case 'ref':{
-      d.weight=gv('weight',id);
-      if(n.assetRef)d.assetRef=n.assetRef;
-      else if(n.httpImageUrl)d.imageUrl=n.httpImageUrl;
-      else if(n.legacyImageUrl)d.imageUrl=n.legacyImageUrl;
-      break;
-    }
-    case 'lora':d.url=gv('url',id);d.scale=document.getElementById(id+'-sv')?.textContent;break;
-    case 'trainer':
-      d.name=gv('name',id);d.trigger=gv('trigger',id);d.mode=gv('mode',id);d.iters=gv('iters',id);
-      break;
-    case 'model-flux':case 'model-nb':
-      d.model=gv('model',id);d.ratio=gv('ratio',id);d.steps=document.getElementById(id+'-sv')?.textContent;
-      d.seed=gv('seed',id);
-      if(n.type==='model-nb')d.res=gv('res',id);
-      break;
-    case 'variation':
-      d.model=gv('model',id);d.count=gv('count',id);d.strength=document.getElementById(id+'-sv')?.textContent;
-      d.prompt=gv('prompt',id);d.results=variationResults[id]||[];
-      break;
-    case 'llm-expand':
-      d.input=gv('input',id);d.style=gv('style',id);d.length=gv('length',id);
-      d.preview=document.getElementById(id+'-preview')?.textContent||'';
-      d.expandedPrompt=n.expandedPrompt||d.preview;
-      break;
-    case 'assistant':
-      d.editorText=getAssistantEditorText(id);d.task=gv('task',id);d.length=gv('length',id);d.model=gv('model',id);
-      d.expandedPrompt=n.expandedPrompt||d.editorText;
-      break;
-    case 'batch':d.count=gv('count',id);d.seedmode=gv('seedmode',id);break;
-  }
-  return d;
-}
-function buildCanvasState(){
-  return{
-    v:2,
-    savedAt:Date.now(),
-    nodeCount,assistantCount,transform,
-    nodes:Object.keys(nodes).map(collectNodeSnapshot).filter(Boolean),
-    connections:connections.map(c=>({fromNode:c.fromNode,fromPort:c.fromPort,toNode:c.toNode,toPort:c.toPort})),
-    modelRefPorts,queuePorts,variationResults,
-    trainerImages
-  };
-}
-function serializeCanvasState(state){
-  const s=JSON.parse(JSON.stringify(state));
-  s.nodes.forEach(n=>{
-    const live=nodes[n.id];
-    if(!live)return;
-    if(n.type==='ref'){
-      delete n.imageUrl;
-      if(live.assetRef)n.assetRef=live.assetRef;
-      else if(live.httpImageUrl)n.imageUrl=live.httpImageUrl;
-      else if(live.legacyImageUrl)n.imageUrl=live.legacyImageUrl;
-    }
-    if(n.type==='model-flux'||n.type==='model-nb'){
-      delete n.resultUrl;
-      if(live.resultAssetRef)n.resultAssetRef=live.resultAssetRef;
-      else if(live.resultUrl?.startsWith('http'))n.resultUrl=live.resultUrl;
-    }
-  });
-  return s;
-}
-function stripCanvasForSave(state,level){
-  const s=JSON.parse(JSON.stringify(state));
-  if(level>=1){
-    s.trainerImages={};
-    s.nodes.forEach(n=>{
-      if(n.imageUrl?.startsWith('data:')||n.imageUrl?.startsWith('blob:'))delete n.imageUrl;
-      if(n.resultUrl?.startsWith('data:')||n.resultUrl?.startsWith('blob:'))delete n.resultUrl;
-    });
-  }
-  if(level>=2){
-    s.variationResults={};
-    s.nodes.forEach(n=>{
-      delete n.assetRef;delete n.resultAssetRef;
-    });
-  }
-  if(level>=3){
-    s.nodes=s.nodes.map(n=>{
-      const lite={id:n.id,type:n.type,x:n.x,y:n.y};
-      ['asstNum','prompt','neg','model','ratio','res','steps','seed','seedLocked','url','scale','weight','editorText','expandedPrompt','input','style','length','task','preview','count','seedmode','strength','name','trigger','mode','iters','finetuneId'].forEach(k=>{if(n[k]!=null&&n[k]!=='')lite[k]=n[k];});
-      if(n.resultUrl?.startsWith('http'))lite.resultUrl=n.resultUrl;
-      return lite;
-    });
-  }
-  return s;
-}
-function writeCanvasState(){
-  const full=serializeCanvasState(buildCanvasState());
-  const labels=['Saved','Saved*','Saved†','Saved‡'];
-  const hints=['',' (layout only)',' (no local images)',' (minimal)'];
-  for(let level=0;level<4;level++){
-    try{
-      localStorage.setItem(CANVAS_STORAGE_KEY,JSON.stringify(stripCanvasForSave(full,level)));
-      setSaveLabel(level===0?'ok':'warn',labels[level]+hints[level]);
-      return true;
-    }catch(e){}
-  }
-  setSaveLabel('err','Save failed');
-  console.warn('Canvas save failed — storage full');
-  return false;
-}
-function saveCanvas(){if(restoringCanvas||!Object.keys(nodes).length)return;writeCanvasState();}
-function loadCanvasRaw(){
-  return localStorage.getItem(CANVAS_STORAGE_KEY)||localStorage.getItem('cebra_canvas');
-}
-function applyNodeSnapshot(d){
-  const id=d.id;
-  switch(d.type){
-    case 'prompt':
-      if(d.prompt!=null){const el=document.getElementById(id+'-prompt');if(el)el.value=d.prompt;}
-      if(d.neg!=null){const el=document.getElementById(id+'-neg');if(el)el.value=d.neg;}
-      break;
-    case 'ref':
-      if(d.weight!=null)syncRefWeight(id,d.weight);
-      break;
-    case 'lora':
-      if(d.url!=null){const el=document.getElementById(id+'-url');if(el)el.value=d.url;}
-      if(d.scale!=null){const sv=document.getElementById(id+'-sv');const r=document.querySelector(`#${id} input[type=range]`);if(sv)sv.textContent=d.scale;if(r)r.value=d.scale;}
-      break;
-    case 'trainer':
-      ['name','trigger','mode','iters'].forEach(k=>{if(d[k]!=null){const el=document.getElementById(id+'-'+k);if(el)el.value=d[k];}});
-      if(d.finetuneId){
-        nodes[id].finetuneId=d.finetuneId;
-        const res=document.getElementById(id+'-result');const fid=document.getElementById(id+'-fid');
-        if(res)res.style.display='block';if(fid)fid.textContent=d.finetuneId;
-      }
-      break;
-    case 'model-flux':case 'model-nb':
-      if(d.model){const el=document.getElementById(id+'-model');if(el){el.value=d.model;if(d.type==='model-flux')onFluxModelChange(id,d.model);else document.getElementById(id+'-title').textContent=NB_MODELS[d.model]||d.model;}}
-      if(d.ratio){const el=document.getElementById(id+'-ratio');if(el){el.value=d.ratio;updateOutputRatio(id,d.ratio);}}
-      if(d.res!=null){const el=document.getElementById(id+'-res');if(el)el.value=d.res;}
-      if(d.steps!=null){const sv=document.getElementById(id+'-sv');const r=document.querySelector(`#${id} input[type=range]`);if(sv)sv.textContent=d.steps;if(r)r.value=d.steps;}
-      if(d.seed!=null){const el=document.getElementById(id+'-seed');if(el)el.value=d.seed;}
-      if(d.seedLocked){nodes[id].seedLocked=true;document.getElementById(id+'-seedlock')?.classList.add('locked');}
-      if(d.resultAssetRef)nodes[id].resultAssetRef=d.resultAssetRef;
-      else if(d.resultUrl)nodes[id].resultUrl=d.resultUrl;
-      break;
-    case 'variation':
-      ['model','count','prompt'].forEach(k=>{if(d[k]!=null){const el=document.getElementById(id+'-'+k);if(el)el.value=d[k];}});
-      if(d.strength!=null){const sv=document.getElementById(id+'-sv');const r=document.querySelector(`#${id} input[type=range]`);if(sv)sv.textContent=d.strength;if(r)r.value=d.strength;}
-      if(d.results)variationResults[id]=d.results;
-      break;
-    case 'llm-expand':
-      if(d.input!=null){const el=document.getElementById(id+'-input');if(el)el.value=d.input;}
-      if(d.style!=null){const el=document.getElementById(id+'-style');if(el)el.value=d.style;}
-      if(d.length!=null){const el=document.getElementById(id+'-length');if(el)el.value=d.length;}
-      if(d.preview||d.expandedPrompt){
-        const text=d.expandedPrompt||d.preview;
-        nodes[id].expandedPrompt=text;
-        const pr=document.getElementById(id+'-preview');
-        if(pr){pr.textContent=text;pr.classList.add('has-content');}
-      }
-      break;
-    case 'assistant':
-      if(d.editorText!=null||d.expandedPrompt)setAssistantEditorHTML(id,d.editorText||d.expandedPrompt||'');
-      if(d.task!=null){const el=document.getElementById(id+'-task');if(el)el.value=d.task;}
-      if(d.length!=null){const el=document.getElementById(id+'-length');if(el)el.value=d.length;}
-      if(d.model!=null){const el=document.getElementById(id+'-model');if(el)el.value=d.model;}
-      break;
-    case 'batch':
-      if(d.count!=null){const el=document.getElementById(id+'-count');if(el)el.value=d.count;}
-      if(d.seedmode!=null){const el=document.getElementById(id+'-seedmode');if(el)el.value=d.seedmode;}
-      break;
-  }
-}
-async function restoreCanvas(){
-  const raw=loadCanvasRaw();
-  if(!raw)return false;
-  let state;
-  try{state=JSON.parse(raw);}catch(e){console.warn('Canvas restore: bad JSON',e);setSaveLabel('err','Corrupt save');return false;}
-  if(!state?.nodes?.length)return false;
-  try{
-    restoringCanvas=true;
-    nodesLayer.innerHTML='';
-    nodes={};connections=[];trainerImages={};modelRefPorts={};queuePorts={};variationResults={};
-    selectedNodes.clear();
-    nodeCount=state.nodeCount||0;
-    assistantCount=state.assistantCount||0;
-    if(state.transform)transform=state.transform;
-    state.nodes.forEach(nd=>{
-      if(!nd?.id||!nd?.type)return;
-      addNode(nd.type,nd.x,nd.y,{id:nd.id,asstNum:nd.asstNum,restore:true,skipDefaultRefPort:true});
-      applyNodeSnapshot(nd);
-      if(nd.expandedPrompt)nodes[nd.id].expandedPrompt=nd.expandedPrompt;
-    });
-    modelRefPorts=state.modelRefPorts||{};
-    queuePorts=state.queuePorts||{};
-    trainerImages=state.trainerImages||{};
-    variationResults=state.variationResults||{};
-    Object.keys(modelRefPorts).forEach(rid=>{if(nodes[rid])renderRefPorts(rid);});
-    Object.keys(trainerImages).forEach(tid=>{if(nodes[tid])renderTrainerThumbs(tid);});
-    Object.keys(variationResults).forEach(vid=>{if(nodes[vid])renderVariationGrid(vid);});
-    connections=(state.connections||[]).filter(c=>nodes[c.fromNode]&&nodes[c.toNode]);
-    for(const nd of state.nodes){
-      if(nd.type==='ref'&&(nd.assetRef||nd.imageUrl))await loadRefFromUrl(nd.id,nd.assetRef||nd.imageUrl);
-    }
-    for(const nd of state.nodes){
-      if(nd.type!=='model-flux'&&nd.type!=='model-nb')continue;
-      if(nd.resultAssetRef)await setModelResult(nd.id,nd.resultAssetRef);
-      else if(nd.resultUrl)await setModelResult(nd.id,nd.resultUrl);
-    }
-    applyTransform();
-    resizeCanvas();
-    drawWires();
-    restoringCanvas=false;
-    writeCanvasState();
-    setSaveLabel('ok','Restored');
-    return true;
-  }catch(e){
-    console.warn('Canvas restore failed',e);
-    restoringCanvas=false;
-    nodesLayer.innerHTML='';
-    nodes={};connections=[];trainerImages={};modelRefPorts={};queuePorts={};variationResults={};
-    nodeCount=0;assistantCount=0;
-    setSaveLabel('err','Restore failed');
-    return false;
-  }
-}
-function initDefaultCanvas(){
-  restoringCanvas=true;
-  const p=addNode('prompt',70,60);
-  const m=addNode('model-flux',340,60);
-  connections.push({fromNode:p,fromPort:'prompt',toNode:m,toPort:'prompt'});
-  restoringCanvas=false;
-  setTimeout(()=>{updateOutputRatio(m,'1:1');drawWires();saveCanvasNow();},80);
-}
-
-// Submenu hover with grace delay — applies to all .model-btn-wrap groups
-document.querySelectorAll('.model-btn-wrap').forEach(wrap2=>{
-  const menu=wrap2.querySelector('.model-submenu');
-  if(!menu)return;
+// Model submenu JS hover with grace delay
+(function(){
   let hideTimer=null;
-  const show=()=>{clearTimeout(hideTimer);menu.style.opacity='1';menu.style.pointerEvents='all';};
-  const hide=()=>{hideTimer=setTimeout(()=>{menu.style.opacity='0';menu.style.pointerEvents='none';},200);};
+  const wrap2=document.querySelector('.model-btn-wrap');
+  const menu=document.querySelector('.model-submenu');
+  if(!wrap2||!menu)return;
+  function show(){clearTimeout(hideTimer);menu.style.opacity='1';menu.style.pointerEvents='all';}
+  function hide(){hideTimer=setTimeout(()=>{menu.style.opacity='0';menu.style.pointerEvents='none';},200);}
   wrap2.addEventListener('mouseenter',show);
   wrap2.addEventListener('mouseleave',hide);
   menu.addEventListener('mouseenter',show);
   menu.addEventListener('mouseleave',hide);
-});
-
-// Autosave on field edits + periodic backup
-nodesLayer.addEventListener('input',()=>scheduleCanvasSave());
-nodesLayer.addEventListener('change',()=>scheduleCanvasSave());
-window.addEventListener('beforeunload',()=>saveCanvasNow());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)saveCanvasNow();});
-setInterval(()=>{if(!restoringCanvas&&Object.keys(nodes).length)saveCanvas();},5000);
+})();
 
 // Load & render persisted data on load
-loadKeys();
 loadShelf();
 renderShelf();
-resizeCanvas();
+renderRepo();
 
-setTimeout(async()=>{
-  await loadRepo();
-  renderRepo();
-  const hadSave=!!loadCanvasRaw();
-  if(await restoreCanvas())return;
-  if(!hadSave)initDefaultCanvas();
-  else setSaveLabel('err','Restore failed — data kept');
-},150);
+setTimeout(()=>{const p=addNode('prompt',70,60);const m=addNode('model-flux',340,60);connections.push({fromNode:p,fromPort:'prompt',toNode:m,toPort:'prompt'});setTimeout(()=>{updateOutputRatio(m,'1:1');drawWires();},80);},150);
 </script>
 </body>
 </html>
