@@ -197,6 +197,23 @@ canvas#select-canvas{position:absolute;inset:0;pointer-events:none;z-index:4}
 .node.batch .node-dot{background:#f0a030}.node.batch .node-header{background:#1e1000}
 .node.prompt .node-dot{background:#7c6af7}.node.prompt .node-header{background:#18162a}
 .node.model-flux .node-dot{background:#4a9fd4}.node.model-flux .node-header{background:#111922}
+.node.chips{width:330px}.node.chips .node-dot{background:#5fc8d4}.node.chips .node-header{background:#0d1e21}
+.chips-filter{width:100%;padding:4px 7px;background:#181818;border:1px solid #464646;border-radius:5px;color:#e4e4e4;font-size:10px;font-family:'Inter',sans-serif;margin-bottom:7px}
+.chips-scroll{max-height:330px;overflow-y:auto;overscroll-behavior:contain;border-top:1px solid #3c3c3c;border-bottom:1px solid #3c3c3c;padding:7px 0;margin-bottom:7px}
+.chips-scroll::-webkit-scrollbar{width:6px}.chips-scroll::-webkit-scrollbar-thumb{background:#4a4a4a;border-radius:3px}
+.chip-cat{margin-bottom:9px}.chip-cat:last-child{margin-bottom:0}
+.chip-cat-hd{font-size:8px;color:#8f8f8f;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;margin-bottom:4px}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:3px 5px;user-select:none}
+.chip{font-size:11px;line-height:1.35;color:#6e6e6e;cursor:pointer;padding:1px 4px;border-radius:4px;transition:color 0.1s,background 0.1s;white-space:nowrap}
+.chip:hover{color:#c8c8c8;background:#262626}
+.chip.on{color:#0f0f0f;background:#e4e4e4;font-weight:500}
+.chip.on:hover{background:#ffffff}
+.chip.edited::after{content:'*';color:#5fc8d4;margin-left:1px}
+.chip-edit{width:100%;padding:3px 6px;background:#181818;border:1px solid #5fc8d4;border-radius:4px;color:#e4e4e4;font-size:10px;font-family:'Inter',sans-serif}
+.chips-out{width:100%;padding:5px 7px;background:#141414;border:1px solid #464646;border-radius:5px;color:#c8c8c8;font-size:10px;font-family:'Inter',sans-serif;resize:none;line-height:1.5}
+.chips-bar{display:flex;gap:5px;margin-top:6px}
+.chips-bar button{flex:1;padding:4px;background:#242424;border:1px solid #4a4a4a;border-radius:5px;color:#b0b0b0;font-size:9px;font-family:'Inter',sans-serif;cursor:pointer;text-transform:uppercase;letter-spacing:0.06em}
+.chips-bar button:hover{background:#2e2e2e;color:#eeeeee}
 .node.assistant{width:260px}.node.assistant .node-dot{background:#e0c25a}.node.assistant .node-header{background:#221d0b}
 .node.model-gpt .node-dot{background:#4fb39a}.node.model-gpt .node-header{background:#0e201b}
 .node.model-nb .node-dot{background:#e07b45}.node.model-nb .node-header{background:#1e1208}
@@ -343,6 +360,7 @@ async function runBatch(id){
     <button class="tb-btn" onclick="autoLayout()">Layout</button>
     <div class="spacer"></div>
     <span class="zoom-label" id="zoom-label">100%</span>
+    <button class="tb-btn" onclick="fitView()" title="Fit all nodes in view (F)">Fit</button>
     <button class="tb-btn" onclick="resetZoom()">Reset</button>
     <div class="tb-sep"></div>
     <div class="options-wrap" id="options-wrap">
@@ -377,6 +395,10 @@ async function runBatch(id){
         <div class="panel-btn" onclick="addNode('prompt')">
           <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="3" width="14" height="12" rx="2" stroke="#b0b0b0" stroke-width="1.2"/><line x1="5" y1="7" x2="13" y2="7" stroke="#b0b0b0" stroke-width="1.2" stroke-linecap="round"/><line x1="5" y1="10" x2="10" y2="10" stroke="#b0b0b0" stroke-width="1.2" stroke-linecap="round"/></svg>
           <span class="panel-btn-label">Prompt</span>
+        </div>
+        <div class="panel-btn" onclick="addNode('chips')" title="Chips (preset prompt blocks)">
+          <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="4" width="7" height="4" rx="2" stroke="#b0b0b0" stroke-width="1.2"/><rect x="10" y="4" width="6" height="4" rx="2" stroke="#b0b0b0" stroke-width="1.2"/><rect x="2" y="10" width="5" height="4" rx="2" stroke="#b0b0b0" stroke-width="1.2"/><rect x="8" y="10" width="8" height="4" rx="2" stroke="#b0b0b0" stroke-width="1.2"/></svg>
+          <span class="panel-btn-label">Chips</span>
         </div>
         <div class="model-btn-wrap">
           <div class="panel-btn">
@@ -507,6 +529,16 @@ const NB_MODELS={'nano-banana-pro':'Nano Banana Pro','nano-banana-pro-vip':'Nano
 const RATIO_AR={'1:1':[1,1],'16:9':[16,9],'9:16':[9,16],'4:3':[4,3],'3:2':[3,2]};
 const RATIO_WH={'1:1':[1024,1024],'16:9':[1344,768],'9:16':[768,1344],'4:3':[1152,896],'3:2':[1216,832]};
 
+function fitView(){
+  const ids=Object.keys(nodes);if(!ids.length){resetZoom();return;}
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  ids.forEach(id=>{const el=document.getElementById(id);if(!el)return;const n=nodes[id];x1=Math.min(x1,n.x);y1=Math.min(y1,n.y);x2=Math.max(x2,n.x+el.offsetWidth);y2=Math.max(y2,n.y+el.offsetHeight);});
+  if(!isFinite(x1))return;
+  const r=wrap.getBoundingClientRect(),pad=50;
+  const sc=Math.min(1.5,Math.max(0.1,Math.min((r.width-pad*2)/(x2-x1),(r.height-pad*2)/(y2-y1))));
+  transform.scale=sc;transform.x=(r.width-(x2-x1)*sc)/2-x1*sc;transform.y=(r.height-(y2-y1)*sc)/2-y1*sc;
+  applyTransform();
+}
 function applyTransform(){world.style.transform=`translate(${transform.x}px,${transform.y}px) scale(${transform.scale})`;document.getElementById('zoom-label').textContent=Math.round(transform.scale*100)+'%';drawBg();drawWires();}
 function resetZoom(){transform={x:0,y:0,scale:1};applyTransform();}
 function clientToWorld(cx,cy){const r=wrap.getBoundingClientRect();return{x:(cx-r.left-transform.x)/transform.scale,y:(cy-r.top-transform.y)/transform.scale};}
@@ -515,7 +547,7 @@ function resizeCanvas(){wcanvas.width=sCanvas.width=wrap.clientWidth;wcanvas.hei
 window.addEventListener('resize',resizeCanvas);setTimeout(resizeCanvas,100);
 function drawBg(){const bg=document.getElementById('canvas-bg');const sz=22*transform.scale;const ox=((transform.x%sz)+sz)%sz,oy=((transform.y%sz)+sz)%sz;bg.style.backgroundImage='radial-gradient(circle,#2e2e2e 1px,transparent 1px)';bg.style.backgroundSize=`${sz}px ${sz}px`;bg.style.backgroundPosition=`${ox}px ${oy}px`;}
 
-wrap.addEventListener('wheel',e=>{e.preventDefault();const r=wrap.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;const delta=e.ctrlKey?-e.deltaY*0.01:-e.deltaY*0.001;const ns=Math.min(3,Math.max(0.15,transform.scale+delta*transform.scale));const ratio=ns/transform.scale;transform.x=cx-(cx-transform.x)*ratio;transform.y=cy-(cy-transform.y)*ratio;transform.scale=ns;applyTransform();},{passive:false});
+wrap.addEventListener('wheel',e=>{if(e.target.closest&&e.target.closest('.chips-scroll'))return;e.preventDefault();const r=wrap.getBoundingClientRect();const cx=e.clientX-r.left,cy=e.clientY-r.top;const delta=e.ctrlKey?-e.deltaY*0.01:-e.deltaY*0.001;const ns=Math.min(3,Math.max(0.15,transform.scale+delta*transform.scale));const ratio=ns/transform.scale;transform.x=cx-(cx-transform.x)*ratio;transform.y=cy-(cy-transform.y)*ratio;transform.scale=ns;applyTransform();},{passive:false});
 let lastPinch=null;
 wrap.addEventListener('touchstart',e=>{if(e.touches.length===2)lastPinch=ptd(e);},{passive:true});
 wrap.addEventListener('touchmove',e=>{if(e.touches.length===2&&lastPinch){const d=ptd(e),ratio=d/lastPinch,r=wrap.getBoundingClientRect();const cx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left;const cy=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top;const ns=Math.min(3,Math.max(0.15,transform.scale*ratio));const sr=ns/transform.scale;transform.x=cx-(cx-transform.x)*sr;transform.y=cy-(cy-transform.y)*sr;transform.scale=ns;applyTransform();lastPinch=d;}},{passive:true});
@@ -541,7 +573,7 @@ window.addEventListener('keydown',e=>{
     else if(e.key==='ArrowRight'){e.preventDefault();lbNav(1);}
     else if(e.key==='Escape'){e.preventDefault();closeLightbox();}
     return;
-  }if((e.key==='Delete'||e.key==='Backspace')&&(selectedNodes.size>0||selectedConns.size>0)){if(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;e.preventDefault();if(selectedConns.size){connections=connections.filter(c=>!selectedConns.has(c));selectedConns.clear();}selectedNodes.forEach(id=>removeNode(id));selectedNodes.clear();drawWires();}if(e.key==='Escape'){clearSelection();drawWires();}});
+  }if((e.key==='Delete'||e.key==='Backspace')&&(selectedNodes.size>0||selectedConns.size>0)){if(document.activeElement&&['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;e.preventDefault();if(selectedConns.size){connections=connections.filter(c=>!selectedConns.has(c));selectedConns.clear();}selectedNodes.forEach(id=>removeNode(id));selectedNodes.clear();drawWires();}if(e.key==='Escape'){clearSelection();drawWires();}if((e.key==='f'||e.key==='F')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!(document.activeElement&&['INPUT','TEXTAREA','SELECT'].includes(document.activeElement.tagName))){fitView();}});
 
 function addToRepo(url){
   const id=Date.now();
@@ -592,6 +624,7 @@ function addNode(type,wx,wy){
   if(type==='model-flux'||type==='model-nb'||type==='model-gpt')updateOutputRatio(id,'1:1');
   if(type==='variation')renderVariationGrid(id);
   if(type==='assistant')onAssistantLLMChange(id);
+  if(type==='chips')renderChips(id);
   if(type==='queue-ctrl')renderQueueList(id);
   setTimeout(()=>drawWires(),30);
   return id;
@@ -619,6 +652,17 @@ if(type==='variation'){
   return wrapNode('Variation','variation',id,body);
 }
 
+if(type==='chips'){
+  body=`<div class="port in" id="port-${id}-prompt-in" data-node="${id}" data-port="prompt" data-dir="in" style="top:50%;transform:translateY(-50%)" title="Text in — chips are appended to it"></div>
+    <div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out" style="top:50%;transform:translateY(-50%)"></div>
+    <div class="node-field" style="margin-bottom:7px"><div class="node-label">Set</div><select class="node-select" id="${id}-chipsetsel" onchange="setChipSet('${id}',this.value)"><option value="atmosphere">Atmosphere, light &amp; staffage</option><option value="materials">Building materials</option></select></div>
+    <input class="chips-filter" id="${id}-chipfilter" placeholder="Filter chips…" oninput="renderChips('${id}')">
+    <div class="chips-scroll" id="${id}-chipscroll"></div>
+    <div class="node-field"><div class="node-label">Prompt tail <span id="${id}-chipcount" style="color:#8f8f8f;font-weight:400;text-transform:none;letter-spacing:0">none selected</span></div>
+      <textarea class="chips-out" id="${id}-chipsout" rows="4" readonly placeholder="Click chips to build the tail…"></textarea></div>
+    <div class="chips-bar"><button onclick="chipsClear('${id}')">Clear</button><button onclick="chipsCopy('${id}')">Copy</button></div>`;
+  return wrapNode('Chips · Atmosphere','chips',id,body);
+}
 if(type==='assistant'){
   body=`<div class="port out" id="port-${id}-prompt-out" data-node="${id}" data-port="prompt" data-dir="out" style="top:50%;transform:translateY(-50%)"></div>
     <div class="static-ports"><div id="${id}-ref-ports"></div><button class="add-ref-port-btn" id="${id}-addrefbtn" data-modelid="${id}" onclick="addRefPort('${id}')"><svg width="9" height="9" viewBox="0 0 9 9" fill="none"><path d="M4.5 1v7M1 4.5h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>add image input</button></div>
@@ -802,15 +846,112 @@ async function toDataUrl(src,maxDim,quality){
     return c.toDataURL('image/jpeg',quality||0.85);
   }catch(e){return null;}
 }
+const CHIP_SETS={"atmosphere": {"label": "Atmosphere", "sep": ", ", "capEach": false, "cats": [{"id": "shot", "label": "Shot", "multi": false, "chips": [{"id": "ext", "label": "Exterior", "text": "exterior view of the building in its setting"}, {"id": "street", "label": "Street view", "text": "street-level view from the opposite pavement"}, {"id": "int", "label": "Interior", "text": "interior view of the room"}, {"id": "aerial", "label": "Aerial", "text": "elevated aerial view looking down at the building"}, {"id": "detail", "label": "Detail", "text": "close detail of the facade and its junctions"}, {"id": "court", "label": "Courtyard", "text": "view into the courtyard"}, {"id": "eye", "label": "Eye level", "text": "camera at eye level, 1.6 m above the ground"}, {"id": "low", "label": "Worm's eye", "text": "low camera close to the ground looking up"}]}, {"id": "season", "label": "Season", "multi": false, "chips": [{"id": "spring", "label": "Spring", "text": "early spring, fresh light-green foliage"}, {"id": "summer", "label": "Summer", "text": "high summer, dense green foliage"}, {"id": "autumn", "label": "Autumn", "text": "autumn, yellow and rust foliage with leaves on the ground"}, {"id": "winter", "label": "Winter", "text": "winter, bare branches and muted colours"}]}, {"id": "time", "label": "Time of day", "multi": false, "chips": [{"id": "night", "label": "Night", "text": "night, dark sky"}, {"id": "bluemorning", "label": "Blue hour am", "text": "blue hour before sunrise, deep blue sky"}, {"id": "dawn", "label": "Dawn", "text": "dawn, first grey light"}, {"id": "sunrise", "label": "Sunrise", "text": "sunrise, low warm sun just above the horizon"}, {"id": "morning", "label": "Morning", "text": "mid-morning light"}, {"id": "midday", "label": "Midday", "text": "midday, sun high overhead"}, {"id": "afternoon", "label": "Afternoon", "text": "afternoon light"}, {"id": "golden", "label": "Golden hour", "text": "golden hour, warm low sun"}, {"id": "sunset", "label": "Sunset", "text": "sunset, warm orange light raking across the facade"}, {"id": "evening", "label": "Evening", "text": "evening, daylight fading"}, {"id": "blueevening", "label": "Blue hour pm", "text": "blue hour after sunset, deep blue sky against lit interiors"}]}, {"id": "sky", "label": "Sky", "multi": false, "chips": [{"id": "clear", "label": "Clear", "text": "clear sky"}, {"id": "light", "label": "Light cloud", "text": "a few scattered clouds"}, {"id": "cloudy", "label": "Cloudy", "text": "broken cloud cover"}, {"id": "veil", "label": "Veiled", "text": "a thin high veil of cirrus"}, {"id": "lightover", "label": "Light overcast", "text": "light overcast, bright sky"}, {"id": "overcast", "label": "Overcast", "text": "soft overcast daylight, bright white sky"}, {"id": "hazy", "label": "Hazy", "text": "hazy sky, low contrast"}, {"id": "front", "label": "Storm front", "text": "a dark storm front behind the building"}, {"id": "dramatic", "label": "Dramatic", "text": "a dramatic sky with heavy modelled clouds"}]}, {"id": "weather", "label": "Weather", "multi": true, "chips": [{"id": "rain", "label": "Rain", "text": "light rain falling"}, {"id": "wet", "label": "Wet ground", "text": "wet ground with reflections"}, {"id": "snow", "label": "Snowfall", "text": "snow falling"}, {"id": "snowlay", "label": "Snow cover", "text": "a layer of fresh snow on the ground and roofs"}, {"id": "fog", "label": "Fog", "text": "fog softening the background"}, {"id": "mist", "label": "Mist", "text": "thin mist in the air"}, {"id": "frost", "label": "Frost", "text": "frost on the grass"}, {"id": "wind", "label": "Wind", "text": "wind moving the vegetation"}, {"id": "storm", "label": "Thunderstorm", "text": "thunderstorm light, heavy air"}, {"id": "rainbow", "label": "Rainbow", "text": "a faint rainbow in the distance"}]}, {"id": "light", "label": "Light & shadow", "multi": false, "chips": [{"id": "diffuse", "label": "Soft diffuse", "text": "diffuse light without hard shadows"}, {"id": "hard", "label": "Hard shadows", "text": "hard sunlight with crisp shadows"}, {"id": "long", "label": "Long shadows", "text": "long raking shadows across the ground"}, {"id": "back", "label": "Backlit", "text": "backlit, the building reading against the light"}, {"id": "side", "label": "Side light", "text": "side light grazing the facade"}, {"id": "dappled", "label": "Dappled", "text": "dappled light falling through foliage"}, {"id": "grazing", "label": "Grazing", "text": "grazing light revealing the surface texture"}, {"id": "nosun", "label": "No direct sun", "text": "no direct sun on the building"}]}, {"id": "artificial", "label": "Artificial light", "multi": true, "chips": [{"id": "none", "label": "None", "text": "no artificial light"}, {"id": "warm", "label": "Warm interior", "text": "warm interior light glowing through the windows"}, {"id": "lit", "label": "Lit windows", "text": "the windows lit from inside"}, {"id": "street", "label": "Street lamps", "text": "street lamps lit along the road"}, {"id": "uplight", "label": "Facade uplighting", "text": "discreet uplighting on the facade"}, {"id": "spill", "label": "Light spill", "text": "light spilling from the doorway onto the ground"}]}, {"id": "veg", "label": "Vegetation", "multi": true, "chips": [{"id": "none", "label": "None", "text": "no planting, bare ground"}, {"id": "wild", "label": "Wild grass", "text": "wild green grass, free-growing"}, {"id": "lawn", "label": "Mown lawn", "text": "a mown lawn"}, {"id": "meadow", "label": "Meadow", "text": "a flowering meadow"}, {"id": "shrub", "label": "Shrubs", "text": "free-growing shrubs"}, {"id": "hedge", "label": "Hedges", "text": "clipped hedges"}, {"id": "climb", "label": "Climbing plants", "text": "climbing plants on the wall"}, {"id": "young", "label": "Young trees", "text": "a young tree with a thin trunk"}, {"id": "mature", "label": "Mature trees", "text": "mature trees with full canopies"}, {"id": "bare", "label": "Bare trees", "text": "bare trees without leaves"}, {"id": "gravel", "label": "Gravel & pioneers", "text": "gravel with pioneer plants growing through"}]}, {"id": "people", "label": "People", "multi": false, "chips": [{"id": "none", "label": "None", "text": "no people"}, {"id": "one", "label": "Single figure", "text": "a single figure, small in the frame"}, {"id": "couple", "label": "Two people", "text": "two people in conversation"}, {"id": "group", "label": "Small group", "text": "a small group of people"}, {"id": "children", "label": "Children", "text": "children playing"}, {"id": "busy", "label": "Busy", "text": "the space in use by a number of people"}, {"id": "blur", "label": "Blurred", "text": "passers-by blurred by a long exposure"}]}, {"id": "vehicles", "label": "Vehicles", "multi": false, "chips": [{"id": "none", "label": "None", "text": "no cars"}, {"id": "one", "label": "One car", "text": "one parked car"}, {"id": "few", "label": "A few cars", "text": "a few parked cars"}, {"id": "bike", "label": "Bicycles", "text": "bicycles parked against the wall"}, {"id": "van", "label": "Delivery van", "text": "a delivery van at the kerb"}, {"id": "site", "label": "Site vehicle", "text": "a construction vehicle on site"}]}, {"id": "palette", "label": "Palette", "multi": false, "chips": [{"id": "muted", "label": "Muted natural", "text": "muted natural colours"}, {"id": "warm", "label": "Warm earth", "text": "a warm earth palette of clay, timber and ochre"}, {"id": "cool", "label": "Cool grey", "text": "a cool grey palette"}, {"id": "mono", "label": "Monochrome concrete", "text": "a near-monochrome palette of concrete greys"}, {"id": "white", "label": "White & timber", "text": "white plaster and pale timber"}, {"id": "dark", "label": "Dark & tactile", "text": "dark tactile surfaces, weathered timber and blackened metal"}, {"id": "sat", "label": "Saturated", "text": "saturated colour"}, {"id": "desat", "label": "Desaturated", "text": "desaturated, almost colourless"}]}, {"id": "mood", "label": "Mood", "multi": false, "chips": [{"id": "calm", "label": "Quiet & calm", "text": "quiet and calm"}, {"id": "everyday", "label": "Everyday", "text": "an ordinary everyday moment"}, {"id": "austere", "label": "Austere", "text": "austere and restrained"}, {"id": "warmth", "label": "Warm & lived-in", "text": "warm and lived-in"}, {"id": "moody", "label": "Moody", "text": "moody and atmospheric"}, {"id": "crisp", "label": "Crisp & precise", "text": "crisp and precise"}]}, {"id": "camera", "label": "Camera", "multi": true, "chips": [{"id": "ts", "label": "Tilt-shift", "text": "shift lens, verticals perfectly parallel"}, {"id": "24", "label": "Wide 24 mm", "text": "24 mm wide angle"}, {"id": "35", "label": "35 mm", "text": "35 mm lens"}, {"id": "50", "label": "50 mm", "text": "50 mm lens, natural perspective"}, {"id": "85", "label": "85 mm", "text": "85 mm, compressed perspective"}, {"id": "shallow", "label": "Shallow DOF", "text": "shallow depth of field, the background falling out of focus"}, {"id": "deep", "label": "Deep focus", "text": "deep focus, sharp throughout"}, {"id": "motion", "label": "Motion blur", "text": "slight motion blur in the moving elements"}]}, {"id": "medium", "label": "Medium", "multi": false, "chips": [{"id": "photo", "label": "Architectural photo", "text": "photorealistic architectural photograph"}, {"id": "mf", "label": "Medium format", "text": "photorealistic architectural photograph, medium-format camera"}, {"id": "lf", "label": "Large format", "text": "large-format architectural photograph, fine grain"}, {"id": "film", "label": "35 mm film", "text": "shot on 35 mm colour film, fine grain"}, {"id": "editorial", "label": "Editorial", "text": "editorial architectural photography, quiet and composed"}, {"id": "doc", "label": "Documentary", "text": "documentary photograph, unstaged"}, {"id": "drone", "label": "Drone", "text": "drone photograph"}, {"id": "model", "label": "Model photo", "text": "a photograph of a physical architectural model"}, {"id": "clay", "label": "Clay render", "text": "untextured clay render, matte white surfaces"}, {"id": "water", "label": "Watercolour", "text": "loose watercolour architectural illustration"}, {"id": "pencil", "label": "Pencil", "text": "pencil sketch, hand-drawn lines"}]}]}, "materials": {"label": "Materials", "sep": ". ", "capEach": true, "cats": [{"id": "facade", "label": "Facade", "multi": true, "chips": [{"id": "plaster", "label": "Mineral plaster", "text": "facade in light grey-white mineral plaster with a fine, slightly rough hand-applied texture"}, {"id": "render", "label": "White render", "text": "facade in smooth white render"}, {"id": "redbrick", "label": "Red brick", "text": "facade in red brick with recessed mortar joints"}, {"id": "yellowbrick", "label": "Yellow brick", "text": "facade in soft yellow brick, Danish format"}, {"id": "darkbrick", "label": "Dark brick", "text": "facade in dark manganese brick"}, {"id": "concrete", "label": "Fair-faced concrete", "text": "facade in fair-faced in-situ concrete with visible formwork lines and tie holes"}, {"id": "precast", "label": "Precast concrete", "text": "facade in precast concrete panels with fine open joints"}, {"id": "timber", "label": "Timber boards", "text": "facade in vertical timber boards, untreated and silvered by the weather"}, {"id": "charred", "label": "Charred timber", "text": "facade in charred black timber with a deep grain"}, {"id": "painted", "label": "Painted timber", "text": "facade in painted timber boards"}, {"id": "corrugated", "label": "Corrugated aluminium", "text": "facade in vertical corrugated aluminium with a natural silver, slightly matte finish"}, {"id": "zinc", "label": "Standing-seam zinc", "text": "facade in standing-seam zinc, pre-weathered grey"}, {"id": "corten", "label": "Weathering steel", "text": "facade in weathering steel with a deep rust patina"}, {"id": "curtain", "label": "Curtain wall", "text": "facade as a glazed curtain wall with slim mullions"}, {"id": "terracotta", "label": "Terracotta", "text": "facade in terracotta baguettes"}, {"id": "stone", "label": "Natural stone", "text": "facade in rough-cut natural stone"}]}, {"id": "roof", "label": "Roof", "multi": false, "chips": [{"id": "redtile", "label": "Red clay tile", "text": "roof in red clay tiles"}, {"id": "darktile", "label": "Dark tile", "text": "roof in dark grey clay tiles"}, {"id": "slate", "label": "Slate", "text": "roof in natural slate"}, {"id": "seam", "label": "Standing seam", "text": "roof in dark standing-seam metal"}, {"id": "corrugated", "label": "Corrugated metal", "text": "roof in white corrugated metal"}, {"id": "zinc", "label": "Zinc", "text": "roof in pre-weathered zinc"}, {"id": "thatch", "label": "Thatch", "text": "roof in thatch"}, {"id": "green", "label": "Green roof", "text": "roof planted as a green roof with low sedum"}, {"id": "flat", "label": "Flat roof", "text": "flat roof with a slim metal edge trim"}, {"id": "solar", "label": "Solar", "text": "roof with flush dark solar panels"}]}, {"id": "windows", "label": "Windows", "multi": true, "chips": [{"id": "wood", "label": "Wooden frames", "text": "deep-set windows with wooden frames"}, {"id": "anodised", "label": "Dark anodised", "text": "windows with dark anodised aluminium frames"}, {"id": "steel", "label": "Painted steel", "text": "slender painted steel window frames"}, {"id": "white", "label": "White frames", "text": "windows with white painted frames"}, {"id": "flush", "label": "Flush", "text": "windows set flush with the facade"}, {"id": "reveal", "label": "Deep reveals", "text": "windows with deep reveals casting shadow"}, {"id": "large", "label": "Large glazing", "text": "large-format glazing with minimal framing"}, {"id": "punched", "label": "Small punched", "text": "small punched window openings"}, {"id": "shutters", "label": "Shutters", "text": "timber shutters beside the windows"}]}, {"id": "doors", "label": "Doors & entrance", "multi": false, "chips": [{"id": "timber", "label": "Timber door", "text": "a solid timber entrance door"}, {"id": "sage", "label": "Sage-green door", "text": "a double door with a sage-green frame and lower panels"}, {"id": "metal", "label": "Dark metal", "text": "a dark metal entrance door"}, {"id": "glazed", "label": "Glazed", "text": "a fully glazed entrance"}, {"id": "recessed", "label": "Recessed", "text": "the entrance recessed into the facade"}, {"id": "canopy", "label": "Canopy", "text": "a small sloped awning in white corrugated metal over the door"}]}, {"id": "base", "label": "Base & plinth", "multi": false, "chips": [{"id": "concrete", "label": "Concrete plinth", "text": "a low exposed concrete plinth"}, {"id": "stone", "label": "Stone base", "text": "a natural stone base course"}, {"id": "dark", "label": "Dark render", "text": "a dark rendered plinth"}, {"id": "flush", "label": "No plinth", "text": "the wall meeting the ground directly, no visible plinth"}]}, {"id": "eaves", "label": "Soffit & eaves", "multi": false, "chips": [{"id": "timber", "label": "Timber soffit", "text": "a timber-lined soffit"}, {"id": "metal", "label": "Metal edge", "text": "a slim metal roof edge"}, {"id": "rafters", "label": "Exposed rafters", "text": "exposed rafter ends under the eaves"}, {"id": "flush", "label": "No overhang", "text": "the roof cut flush with the wall, no overhang"}]}, {"id": "metalwork", "label": "Metalwork", "multi": true, "chips": [{"id": "galv", "label": "Galvanised", "text": "galvanised steel railings and downpipes"}, {"id": "black", "label": "Black steel", "text": "slim black steel railings"}, {"id": "copper", "label": "Copper", "text": "copper gutters and downpipes"}, {"id": "timber", "label": "Timber railing", "text": "a timber balustrade"}, {"id": "glass", "label": "Glass balustrade", "text": "a frameless glass balustrade"}]}, {"id": "ground", "label": "Ground & paving", "multi": true, "chips": [{"id": "gravel", "label": "Gravel", "text": "loose gravel underfoot"}, {"id": "slabs", "label": "Concrete slabs", "text": "large concrete paving slabs"}, {"id": "setts", "label": "Granite setts", "text": "granite setts"}, {"id": "asphalt", "label": "Asphalt", "text": "asphalt running up to the building"}, {"id": "deck", "label": "Timber deck", "text": "a timber deck"}, {"id": "grass", "label": "Grass to wall", "text": "grass growing right up to the wall"}, {"id": "brick", "label": "Brick paving", "text": "brick paving laid on edge"}]}, {"id": "interior", "label": "Interior surfaces", "multi": true, "chips": [{"id": "oak", "label": "Oak floor", "text": "an oak plank floor"}, {"id": "concrete", "label": "Concrete floor", "text": "a polished concrete floor"}, {"id": "terrazzo", "label": "Terrazzo", "text": "a terrazzo floor"}, {"id": "white", "label": "White walls", "text": "plain white painted walls"}, {"id": "ply", "label": "Plywood", "text": "birch plywood lining the walls"}, {"id": "ceilconc", "label": "Concrete ceiling", "text": "an exposed concrete ceiling"}, {"id": "ceiltimber", "label": "Timber ceiling", "text": "a timber-boarded ceiling"}, {"id": "services", "label": "Exposed services", "text": "exposed services under the ceiling"}]}, {"id": "condition", "label": "Condition & age", "multi": false, "chips": [{"id": "new", "label": "New", "text": "newly built, crisp and clean"}, {"id": "weathered", "label": "Weathered", "text": "weathered surfaces with a natural patina"}, {"id": "renovated", "label": "Renovated", "text": "an older building carefully renovated, old and new fabric both visible"}, {"id": "aged", "label": "Aged", "text": "aged and worn, moss and staining on the surfaces"}, {"id": "construction", "label": "Under construction", "text": "still under construction, scaffolding in places"}]}]}};
+
+let chipOverrides={};
+try{chipOverrides=JSON.parse(localStorage.getItem('rnodes_chiptext')||'{}');}catch(e){chipOverrides={};}
+function chipSetId(id){return (nodes[id]&&nodes[id].chipSet)||'atmosphere';}
+function chipSet(id){return CHIP_SETS[chipSetId(id)];}
+function chipCats(id){return chipSet(id).cats;}
+function chipKey(sid,cid,kid){return sid+'.'+cid+'.'+kid;}
+function chipDef(sid,cid,kid){const c=CHIP_SETS[sid].cats.find(c=>c.id===cid);return c&&c.chips.find(k=>k.id===kid);}
+function chipText(sid,cid,kid){const o=chipOverrides[chipKey(sid,cid,kid)];if(o!==undefined)return o;const d=chipDef(sid,cid,kid);return d?d.text:'';}
+function chipState(id){if(!nodes[id].chips)nodes[id].chips={};const s=chipSetId(id);if(!nodes[id].chips[s])nodes[id].chips[s]={};return nodes[id].chips[s];}
+function setChipSet(id,v){
+  nodes[id].chipSet=v;nodes[id]._chipEditing=null;
+  const sel=document.getElementById(id+'-chipsetsel');if(sel&&sel.value!==v)sel.value=v;
+  const f=document.getElementById(id+'-chipfilter');if(f)f.value='';
+  const t=document.getElementById(id+'-title');if(t)t.textContent='Chips · '+CHIP_SETS[v].label;
+  renderChips(id);
+}
+function toggleChip(id,cid,kid){
+  const cat=chipCats(id).find(c=>c.id===cid);const st=chipState(id);const cur=st[cid]||[];
+  if(cur.includes(kid))st[cid]=cur.filter(k=>k!==kid);
+  else st[cid]=cat.multi?cur.concat(kid):[kid];
+  renderChips(id);
+}
+function chipClick(id,cid,kid){clearTimeout(nodes[id]._chipTimer);nodes[id]._chipTimer=setTimeout(()=>toggleChip(id,cid,kid),200);}
+function chipEdit(id,cid,kid){
+  clearTimeout(nodes[id]._chipTimer);
+  nodes[id]._chipEditing={cid,kid};renderChips(id);
+  const inp=document.getElementById(id+'-chipedit');if(inp){inp.focus();inp.select();}
+}
+function chipEditCommit(id,val){
+  const e=nodes[id]._chipEditing;if(!e)return;
+  const sid=chipSetId(id);const d=chipDef(sid,e.cid,e.kid);const v=(val||'').trim();const k=chipKey(sid,e.cid,e.kid);
+  if(!v||v===d.text)delete chipOverrides[k];else chipOverrides[k]=v;
+  try{localStorage.setItem('rnodes_chiptext',JSON.stringify(chipOverrides));}catch(err){}
+  nodes[id]._chipEditing=null;renderChips(id);
+}
+function chipEditCancel(id){nodes[id]._chipEditing=null;renderChips(id);}
+function chipsClear(id){if(nodes[id].chips)nodes[id].chips[chipSetId(id)]={};renderChips(id);}
+function chipsTail(id){
+  const sid=chipSetId(id);const set=CHIP_SETS[sid];
+  const st=(nodes[id]&&nodes[id].chips&&nodes[id].chips[sid])||{};const parts=[];
+  set.cats.forEach(cat=>{(st[cat.id]||[]).forEach(kid=>{
+    let t=chipText(sid,cat.id,kid);if(!t)return;
+    if(set.capEach)t=t.charAt(0).toUpperCase()+t.slice(1);
+    parts.push(t);});});
+  return parts.join(set.sep);
+}
+function chipsTailFull(id){
+  let t=chipsTail(id);if(!t)return '';
+  if(!chipSet(id).capEach)t=t.charAt(0).toUpperCase()+t.slice(1);
+  return t.replace(/[\s.]+$/,'')+'.';
+}
+function composeChips(id,depth){
+  depth=depth||0;
+  const up=connections.find(c=>c.toNode===id&&c.toPort==='prompt');
+  let base=(up&&depth<6)?resolvePromptFrom(up.fromNode,depth+1):'';
+  base=(base||'').trim().replace(/[\s.,;]+$/,'');
+  const tail=chipsTailFull(id);
+  if(!tail)return base?base+'.':'';
+  return base?base+'. '+tail:tail;
+}
+function resolvePromptFrom(nid,depth){
+  const t=nodes[nid]&&nodes[nid].type;
+  if(t==='assistant')return (document.getElementById(nid+'-out')||{}).value?.trim()||'';
+  if(t==='chips')return composeChips(nid,depth||0);
+  return (document.getElementById(nid+'-prompt')||{}).value?.trim()||'';
+}
+function renderChips(id){
+  const host=document.getElementById(id+'-chipscroll');if(!host)return;
+  const sid=chipSetId(id);const st=chipState(id);const ed=nodes[id]._chipEditing;
+  const f=((document.getElementById(id+'-chipfilter')||{}).value||'').trim().toLowerCase();
+  let html='';
+  chipCats(id).forEach(cat=>{
+    const vis=cat.chips.filter(k=>!f||k.label.toLowerCase().includes(f)||chipText(sid,cat.id,k.id).toLowerCase().includes(f)||cat.label.toLowerCase().includes(f));
+    if(!vis.length)return;
+    html+=`<div class="chip-cat"><div class="chip-cat-hd">${cat.label}${cat.multi?' · multi':''}</div><div class="chip-wrap">`;
+    vis.forEach(k=>{
+      if(ed&&ed.cid===cat.id&&ed.kid===k.id){
+        html+=`<input class="chip-edit" id="${id}-chipedit" value="${chipText(sid,cat.id,k.id).replace(/"/g,'&quot;')}" onblur="chipEditCommit('${id}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();this.blur();}else if(event.key==='Escape'){chipEditCancel('${id}');}">`;
+      }else{
+        const on=(st[cat.id]||[]).includes(k.id);
+        const edited=chipOverrides[chipKey(sid,cat.id,k.id)]!==undefined;
+        html+=`<span class="chip${on?' on':''}${edited?' edited':''}" title="${chipText(sid,cat.id,k.id).replace(/"/g,'&quot;')}&#10;(double-click to edit)" onclick="chipClick('${id}','${cat.id}','${k.id}')" ondblclick="chipEdit('${id}','${cat.id}','${k.id}')">${k.label}</span>`;
+      }
+    });
+    html+='</div></div>';
+  });
+  host.innerHTML=html||'<div style="font-size:10px;color:#777;padding:4px">No chips match.</div>';
+  const out=document.getElementById(id+'-chipsout');if(out)out.value=chipsTailFull(id);
+  const n=document.getElementById(id+'-chipcount');
+  if(n){
+    let c=0;Object.values(st).forEach(a=>c+=a.length);
+    let other=0;const os=nodes[id].chips||{};
+    Object.keys(CHIP_SETS).forEach(k=>{if(k!==sid&&os[k])Object.values(os[k]).forEach(a=>other+=a.length);});
+    n.textContent=(c?c+' selected':'none selected')+(other?' · '+other+' inactive in the other set':'');
+    n.style.color=other?'#e0c25a':'#8f8f8f';
+  }
+}
+function chipsCopy(id){const v=(document.getElementById(id+'-chipsout')||{}).value||'';if(v&&navigator.clipboard)navigator.clipboard.writeText(v);}
+
 async function runModel(id){
   const key=getKey(nodes[id]?.type);if(!key){setNodeStatus(id,'Enter API key','err');return;}
   const pc=connections.find(c=>c.toNode===id&&c.toPort==='prompt');if(!pc){setNodeStatus(id,'Connect a prompt node','err');return;}
   let prompt;
-  if(nodes[pc.fromNode]?.type==='assistant'){
-    prompt=document.getElementById(pc.fromNode+'-out')?.value?.trim();
-  } else {
-    prompt=document.getElementById(pc.fromNode+'-prompt')?.value?.trim();
-  }
+  prompt=resolvePromptFrom(pc.fromNode,0);
   if(!prompt){setNodeStatus(id,'Prompt is empty','err');return;}
   const type=nodes[id]?.type;const model=document.getElementById(id+'-model')?.value;
   const ratio=document.getElementById(id+'-ratio')?.value||'1:1';const steps=parseInt(document.getElementById(id+'-sv')?.textContent||28);
@@ -1305,7 +1446,7 @@ function syncRefWeight(nodeId, val){
   if(slider) slider.value = v;
   if(num) num.value = v.toFixed(2);
 }
-function autoLayout(){const order=['prompt','assistant','ab-split','ref','trainer','variation','batch','model-flux','model-gpt','model-nb','queue-ctrl'];const byType={};Object.entries(nodes).forEach(([id,n])=>{if(!byType[n.type])byType[n.type]=[];byType[n.type].push(id);});let col=0;order.forEach(t=>{if(!byType[t])return;byType[t].forEach((id,i)=>{const x=col*290+20,y=i*360+50;const el=document.getElementById(id);el.style.left=x+'px';el.style.top=y+'px';nodes[id].x=x;nodes[id].y=y;});col++;});drawWires();}
+function autoLayout(){const order=['prompt','chips','assistant','ab-split','ref','trainer','variation','batch','model-flux','model-gpt','model-nb','queue-ctrl'];const byType={};Object.entries(nodes).forEach(([id,n])=>{if(!byType[n.type])byType[n.type]=[];byType[n.type].push(id);});let col=0;order.forEach(t=>{if(!byType[t])return;byType[t].forEach((id,i)=>{const x=col*290+20,y=i*360+50;const el=document.getElementById(id);el.style.left=x+'px';el.style.top=y+'px';nodes[id].x=x;nodes[id].y=y;});col++;});drawWires();}
 
 // Model submenu JS hover with grace delay
 (function(){
