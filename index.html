@@ -1570,7 +1570,38 @@ function autoLayout(){
 document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault();},{passive:false});
 
 /* ── GRAPH PERSISTENCE ───────────────────────────────────────── */
-const GRAPH_KEY='rnodes_graph';
+const GRAPH_KEY='rnodes_graph',IDB_NAME='rnodes',IDB_STORE='images',IDB_KEY='graph-images';
+let _idbP=null;
+function idbOpen(){
+  if(_idbP)return _idbP;
+  _idbP=new Promise(res=>{
+    try{
+      if(!window.indexedDB)return res(null);
+      const q=indexedDB.open(IDB_NAME,1);
+      q.onupgradeneeded=()=>{const db=q.result;if(!db.objectStoreNames.contains(IDB_STORE))db.createObjectStore(IDB_STORE);};
+      q.onsuccess=()=>res(q.result);
+      q.onerror=()=>res(null);
+      q.onblocked=()=>res(null);
+    }catch(e){res(null);}
+  });
+  return _idbP;
+}
+async function idbPut(key,val){
+  const db=await idbOpen();if(!db)return false;
+  return new Promise(res=>{try{
+    const t=db.transaction(IDB_STORE,'readwrite');
+    t.objectStore(IDB_STORE).put(val,key);
+    t.oncomplete=()=>res(true);t.onerror=()=>res(false);t.onabort=()=>res(false);
+  }catch(e){res(false);}});
+}
+async function idbGet(key){
+  const db=await idbOpen();if(!db)return null;
+  return new Promise(res=>{try{
+    const t=db.transaction(IDB_STORE,'readonly');
+    const rq=t.objectStore(IDB_STORE).get(key);
+    rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null);
+  }catch(e){res(null);}});
+}
 let graphSaveTimer=null,graphReady=false;
 function scheduleSaveGraph(){if(!graphReady)return;clearTimeout(graphSaveTimer);graphSaveTimer=setTimeout(saveGraph,600);}
 function nodeFieldValues(id){
@@ -1583,7 +1614,9 @@ function nodeFieldValues(id){
   });
   return o;
 }
-function serializeGraph(){
+function serializeGraph(inline){
+  if(inline===undefined)inline=true;
+  const held={};
   const out={v:1,nodeCount,transform:{x:transform.x,y:transform.y,scale:transform.scale},nodes:[],
     connections:connections.filter(c=>!c._temp).map(c=>({fromNode:c.fromNode,fromPort:c.fromPort,toNode:c.toNode,toPort:c.toPort}))};
   Object.keys(nodes).forEach(id=>{
@@ -1596,21 +1629,42 @@ function serializeGraph(){
     if(modelRefPorts[id]&&modelRefPorts[id].length)rec.refPorts=modelRefPorts[id].map(p=>({portId:p.portId,slotIdx:p.slotIdx,weight:p.weight}));
     if(queuePorts[id]&&queuePorts[id].length)rec.queuePorts=queuePorts[id].map(p=>({portId:p.portId}));
     if(n.resultUrl&&n.resultUrl.length<2000)rec.resultUrl=n.resultUrl;
-    if(n.type==='ref'){const im=document.getElementById(id+'-img');if(im&&im.src)rec.img=im.src;}
+    if(n.type==='ref'){const im=document.getElementById(id+'-img');
+      if(im&&im.src){if(inline)rec.img=im.src;else{held[id]=im.src;rec.imgRef=true;}}}
     out.nodes.push(rec);
   });
+  if(!inline)out._held=held;
   return out;
 }
 function saveGraph(){
-  let g;try{g=serializeGraph();}catch(e){return;}
-  try{localStorage.setItem(GRAPH_KEY,JSON.stringify(g));return;}catch(e){}
-  try{g.nodes.forEach(n=>{delete n.img;});localStorage.setItem(GRAPH_KEY,JSON.stringify(g));}
-  catch(e){try{localStorage.removeItem(GRAPH_KEY);}catch(e2){}}
+  let g;try{g=serializeGraph(false);}catch(e){return;}
+  const held=g._held||{};delete g._held;
+  try{localStorage.setItem(GRAPH_KEY,JSON.stringify(g));}
+  catch(e){try{localStorage.removeItem(GRAPH_KEY);}catch(e2){}return;}
+  idbPut(IDB_KEY,held).then(ok=>{
+    if(ok)return;
+    // no IndexedDB: inline the images and accept the quota risk
+    try{const g2=serializeGraph(true);localStorage.setItem(GRAPH_KEY,JSON.stringify(g2));}
+    catch(e){}
+  });
+}
+async function hydrateGraphImages(){
+  const imgs=await idbGet(IDB_KEY);if(!imgs)return;
+  Object.keys(imgs).forEach(id=>{
+    if(nodes[id]&&nodes[id].type==='ref'&&imgs[id]){
+      const im=document.getElementById(id+'-img');
+      if(im&&!im.src)loadRefFromUrl(id,imgs[id]);
+      else if(im&&im.src&&!im.src.length)loadRefFromUrl(id,imgs[id]);
+      else if(!im||!im.src)loadRefFromUrl(id,imgs[id]);
+    }
+  });
 }
 function restoreGraph(){
   let g=null;
   try{g=JSON.parse(localStorage.getItem(GRAPH_KEY)||'null');}catch(e){g=null;}
-  return applyGraph(g);
+  const ok=applyGraph(g);
+  if(ok&&g.nodes.some(n=>n.imgRef))setTimeout(()=>{hydrateGraphImages();},0);
+  return ok;
 }
 function applyGraph(g){
   if(!g||!Array.isArray(g.nodes)||!g.nodes.length)return false;
@@ -1697,6 +1751,7 @@ function resetCanvas(){
   if(!confirm('Clear the canvas and start fresh?\n\nThe saved layout is deleted. History, prompt shelf and API keys are kept.'))return;
   graphReady=false;clearTimeout(graphSaveTimer);
   try{localStorage.removeItem(GRAPH_KEY);}catch(e){}
+  idbPut(IDB_KEY,{});
   Object.keys(nodes).forEach(id=>removeNode(id));
   connections.length=0;nodeCount=0;selectedNodes.clear();selectedConns.clear();
   transform.x=0;transform.y=0;transform.scale=1;applyTransform();
