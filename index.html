@@ -356,12 +356,15 @@ async function runBatch(id){
 <div class="app">
   <div class="topbar">
     <div class="topbar-brand" style="font-size:9px"><span style="margin:0;font-size:9px;font-weight:600;color:#a3a3a3">r</span><span style="margin:0;font-size:9px;font-weight:400;color:#8a8a8a">Nodes</span></div>
-    <div class="tb-sep"></div>
-    <button class="tb-btn" onclick="autoLayout()">Layout</button>
     <div class="spacer"></div>
     <span class="zoom-label" id="zoom-label">100%</span>
+    <button class="tb-btn" onclick="autoLayout()" title="Arrange the nodes automatically">Layout</button>
     <button class="tb-btn" onclick="fitView()" title="Fit all nodes in view (F)">Fit</button>
-    <button class="tb-btn" onclick="resetZoom()">Reset</button>
+    <button class="tb-btn" onclick="resetZoom()" title="Zoom back to 100%">Reset</button>
+    <div class="tb-sep"></div>
+    <button class="tb-btn" onclick="saveGraphFile()" title="Save this canvas as a .json file">Save</button>
+    <button class="tb-btn" onclick="document.getElementById('graph-file').click()" title="Load a canvas from a .json file">Load</button>
+    <input type="file" id="graph-file" accept="application/json,.json" style="display:none" onchange="loadGraphFile(event)">
     <div class="tb-sep"></div>
     <div class="options-wrap" id="options-wrap">
       <button class="options-btn" id="options-btn" onclick="toggleOptions()">Options <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 2.5L4 5.5L7 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
@@ -1523,6 +1526,9 @@ function saveGraph(){
 function restoreGraph(){
   let g=null;
   try{g=JSON.parse(localStorage.getItem(GRAPH_KEY)||'null');}catch(e){g=null;}
+  return applyGraph(g);
+}
+function applyGraph(g){
   if(!g||!Array.isArray(g.nodes)||!g.nodes.length)return false;
   Object.keys(nodes).forEach(id=>removeNode(id));
   connections.length=0;
@@ -1563,6 +1569,34 @@ function restoreGraph(){
   if(g.transform){transform.x=g.transform.x;transform.y=g.transform.y;transform.scale=g.transform.scale||1;applyTransform();}
   drawWires();
   return true;
+}
+function saveGraphFile(){
+  let g;try{g=serializeGraph();}catch(e){return;}
+  if(!g.nodes.length){alert('The canvas is empty — nothing to save.');return;}
+  g.app='rNodes';
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const name='rnodes-'+d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes())+'.json';
+  const url=URL.createObjectURL(new Blob([JSON.stringify(g,null,1)],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+function loadGraphFile(e){
+  const f=e.target.files&&e.target.files[0];e.target.value='';
+  if(!f)return;
+  const fr=new FileReader();
+  fr.onerror=()=>alert('Could not read that file.');
+  fr.onload=ev=>{
+    let g=null;
+    try{g=JSON.parse(ev.target.result);}catch(err){g=null;}
+    if(!g||!Array.isArray(g.nodes)||!g.nodes.length){alert('That is not an rNodes layout file.');return;}
+    if(Object.keys(nodes).length&&!confirm('Replace the current canvas with '+g.nodes.length+' node'+(g.nodes.length===1?'':'s')+' from '+f.name+'?'))return;
+    graphReady=false;clearTimeout(graphSaveTimer);
+    selectedNodes.clear();selectedConns.clear();
+    let ok=false;try{ok=applyGraph(g);}catch(err){ok=false;}
+    if(!ok){alert('That layout could not be loaded.');defaultGraph();}
+    setTimeout(()=>{graphReady=true;saveGraph();},300);
+  };
+  fr.readAsText(f);
 }
 function defaultGraph(){
   const p=addNode('prompt',70,60),m=addNode('model-flux',340,60);
