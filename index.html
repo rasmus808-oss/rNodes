@@ -366,14 +366,16 @@ async function runBatch(id){
     <div class="options-wrap" id="options-wrap">
       <button class="options-btn" id="options-btn" onclick="toggleOptions()">Options <svg width="8" height="8" viewBox="0 0 8 8" fill="none"><path d="M1 2.5L4 5.5L7 2.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></button>
       <div class="options-dropdown" id="options-dropdown">
+        <button class="opt-section-btn" onclick="resetCanvas()" style="justify-content:flex-start">Reset canvas</button>
         <button class="opt-section-btn" id="keys-section-btn" onclick="toggleOptSection('keys')">Keys <span class="chevron">›</span></button>
         <div class="opt-subsection" id="keys-subsection">
           <div class="opt-subsection-title">API Keys</div>
           <div style="font-size:9px;color:#a3a3a3;line-height:1.4;margin-bottom:8px">Saved in this browser's localStorage as plain text. Don't use on shared computers.</div>
           <div class="opt-key-row"><div class="opt-key-dot" style="background:#4a9fd4"></div><span class="opt-key-label">Flux (BFL)</span><input class="opt-key-input" type="password" id="apikey-flux" placeholder="bfl_…" oninput="syncKeys()"></div>
           <a class="opt-key-link" href="https://dashboard.bfl.ai/api" target="_blank" rel="noopener">Get a BFL API key ↗</a>
-          <div class="opt-key-row"><div class="opt-key-dot" style="background:#e07b45"></div><span class="opt-key-label">Nano Banana</span><input class="opt-key-input" type="password" id="apikey-nb" placeholder="sk-…" oninput="syncKeys()"></div>
-          <a class="opt-key-link" href="https://nanobananapro.cloud" target="_blank" rel="noopener">Get a Nano Banana key ↗</a>
+          <div class="opt-key-row"><div class="opt-key-dot" style="background:#e07b45"></div><span class="opt-key-label">Nano Banana (Gemini)</span><input class="opt-key-input" type="password" id="apikey-nb" placeholder="AIza…" oninput="syncKeys()"></div>
+          <a class="opt-key-link" href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener">Get a Nano Banana (Google AI Studio) key ↗</a>
+          <div style="font-size:9px;color:#8f8f8f;line-height:1.4;margin:-4px 0 8px 15px">Billing must be enabled on the Google Cloud project — the free tier does not return images.</div>
           <div class="opt-key-row"><div class="opt-key-dot" style="background:#4fb39a"></div><span class="opt-key-label">OpenAI (ChatGPT)</span><input class="opt-key-input" type="password" id="apikey-openai" placeholder="sk-…" oninput="syncKeys()"></div>
           <a class="opt-key-link" href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">Get an OpenAI key ↗</a>
           <div class="opt-key-row"><div class="opt-key-dot" style="background:#ccc"></div><span class="opt-key-label">xAI (Grok)</span><input class="opt-key-input" type="password" id="apikey-grok" placeholder="xai-…" oninput="syncKeys()"></div>
@@ -408,7 +410,7 @@ async function runBatch(id){
           <div class="model-submenu">
             <div class="submenu-item" onclick="addNode('model-flux')"><div class="submenu-dot" style="background:#4a9fd4"></div>Flux<span class="submenu-sub">api.bfl.ai</span></div>
             <div class="submenu-item" onclick="addNode('model-gpt')"><div class="submenu-dot" style="background:#4fb39a"></div>ChatGPT<span class="submenu-sub">api.openai.com</span></div>
-            <div class="submenu-item" onclick="addNode('model-nb')"><div class="submenu-dot" style="background:#e07b45"></div>Nano Banana<span class="submenu-sub">nanobananapro.cloud</span></div>
+            <div class="submenu-item" onclick="addNode('model-nb')"><div class="submenu-dot" style="background:#e07b45"></div>Nano Banana<span class="submenu-sub">Google Gemini API</span></div>
           </div>
         </div>
         <div class="panel-sep"></div>
@@ -525,7 +527,7 @@ let marqueeStart=null;
 const FLUX_MODELS={'flux-2-pro':{label:'FLUX 2 Pro',lora:false},'flux-2-dev':{label:'FLUX 2 Dev',lora:false},'flux-pro-1.1':{label:'FLUX 1.1 Pro',lora:false},'flux-pro-1.1-ultra':{label:'FLUX 1.1 Ultra',lora:true},'flux-pro':{label:'FLUX 1 Pro',lora:true},'flux-dev':{label:'FLUX 1 Dev',lora:false}};
 const GPT_MODELS={'gpt-image-1':'GPT Image 1','gpt-image-1-mini':'GPT Image 1 mini'};
 const GPT_SIZE={'1:1':'1024x1024','16:9':'1536x1024','4:3':'1536x1024','3:2':'1536x1024','9:16':'1024x1536'};
-const NB_MODELS={'nano-banana-pro':'Nano Banana Pro','nano-banana-pro-vip':'Nano Banana Pro VIP','nano-banana':'Nano Banana 2','nano-banana-fast':'Nano Banana','nano-banana-vip':'Nano Banana VIP'};
+const NB_MODELS={'gemini-3.1-flash-image':'Nano Banana 2','gemini-nano-banana-2.1':'Nano Banana 2.1','gemini-3.1-flash-lite-image':'Nano Banana 2 Lite','gemini-3-pro-image':'Nano Banana Pro','gemini-2.5-flash-image':'Nano Banana (legacy)'};
 const RATIO_AR={'1:1':[1,1],'16:9':[16,9],'9:16':[9,16],'4:3':[4,3],'3:2':[3,2]};
 const RATIO_WH={'1:1':[1024,1024],'16:9':[1344,768],'9:16':[768,1344],'4:3':[1152,896],'3:2':[1216,832]};
 
@@ -607,8 +609,8 @@ function addTrainerImageFromUrl(nodeId,url){if(!trainerImages[nodeId])trainerIma
 function checkAddRefHover(cx,cy){document.querySelectorAll('.add-ref-port-btn').forEach(btn=>{if(!wiringFrom){btn.classList.remove('wire-hover');return;}const r=btn.getBoundingClientRect();btn.classList.toggle('wire-hover',cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom);});}
 function getHoveredAddRefBtn(cx,cy){let found=null;document.querySelectorAll('.add-ref-port-btn').forEach(btn=>{const r=btn.getBoundingClientRect();if(cx>=r.left&&cx<=r.right&&cy>=r.top&&cy<=r.bottom)found=btn;});return found;}
 
-function addNode(type,wx,wy){
-  const id='n'+(++nodeCount);
+function addNode(type,wx,wy,forceId){
+  const id=forceId||('n'+(++nodeCount));
   if(wx===undefined){wx=80+Math.random()*160;wy=50+Math.random()*120;}
   const el=document.createElement('div');el.className=`node ${type}`;el.id=id;
   el.style.left=wx+'px';el.style.top=wy+'px';
@@ -995,11 +997,29 @@ async function runModel(id){
       const url=b64?'data:image/png;base64,'+b64:rurl;if(!url)throw new Error('No image returned');
       clearInterval(pi);pr.style.width='100%';im.src=url;im.style.display='block';ph.style.display='none';nodes[id].resultUrl=url;addToRepo(url);finish('Done ✓','ok');
     }else{
-      const res=document.getElementById(id+'-res')?.value||'1K';const body={model,prompt,aspect_ratio:ratio,resolution:res};if(refs.length){body.image_urls=refs.map(r=>r.url);body.image_weights=refs.map(r=>r.weight);}
-      const r=await fetch('https://nanobananapro.cloud/api/v1/image/nano-banana',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify(body)});
-      const d=await r.json();if(!r.ok||d.code!==0)throw new Error(d.message||'Error '+r.status);
-      const taskId=d.data&&(d.data.taskId||d.data.id);if(!taskId)throw new Error('No task ID');setNodeStatus(id,'Processing…');let n=0;
-      const poll=async()=>{n++;if(n>60){clearInterval(pi);finish('Timed out','err');return;}try{const rp=await fetch('https://nanobananapro.cloud/api/v1/image/nano-banana/result',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({taskId})});const dp=await rp.json();if(dp.code===0&&dp.data){const st=dp.data.status;if(st==='succeeded'){clearInterval(pi);pr.style.width='100%';const url=dp.data.results?.[0]?.url;if(url){im.src=url;im.style.display='block';ph.style.display='none';nodes[id].resultUrl=url;addToRepo(url);}finish('Done ✓','ok');}else if(st==='failed'){clearInterval(pi);finish('Failed','err');}else{setNodeStatus(id,'Processing… ('+st+')');setTimeout(poll,3000);}}else setTimeout(poll,3000);}catch(e){setTimeout(poll,4000);}};setTimeout(poll,3000);
+      const res=document.getElementById(id+'-res')?.value||'1K';
+      const parts=[{text:prompt}];
+      for(const rf of refs){
+        const mm=/^data:([^;]+);base64,(.*)$/.exec(rf.url||'');
+        if(!mm){throw new Error('Reference image could not be read — re-upload it or drop it from History');}
+        parts.push({inlineData:{mimeType:mm[1],data:mm[2]}});
+      }
+      const body={contents:[{role:'user',parts}],
+        generationConfig:{responseModalities:['IMAGE'],imageConfig:{aspectRatio:ratio,imageSize:res}}};
+      const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+model+':generateContent',
+        {method:'POST',headers:{'x-goog-api-key':key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+      const d=await r.json().catch(()=>({}));
+      if(!r.ok)throw new Error((d.error&&d.error.message)||('Error '+r.status));
+      const cand=d.candidates&&d.candidates[0];
+      const ip=cand&&cand.content&&cand.content.parts&&cand.content.parts.find(p=>p.inlineData||p.inline_data);
+      const inl=ip&&(ip.inlineData||ip.inline_data);
+      if(!inl||!inl.data){
+        const why=(cand&&(cand.finishReason||cand.finish_reason))||(d.promptFeedback&&d.promptFeedback.blockReason)||'no image returned';
+        throw new Error('No image ('+why+')');
+      }
+      const url='data:'+(inl.mimeType||inl.mime_type||'image/png')+';base64,'+inl.data;
+      clearInterval(pi);pr.style.width='100%';im.src=url;im.style.display='block';ph.style.display='none';
+      nodes[id].resultUrl=url;addToRepo(url);finish('Done ✓','ok');
     }
   }catch(err){clearInterval(pi);pr.style.width='0%';ph.textContent='Error';finish(err.message,'err');}
 }
@@ -1462,12 +1482,122 @@ function autoLayout(){const order=['prompt','chips','assistant','ab-split','ref'
   menu.addEventListener('mouseleave',hide);
 })();
 
+
+/* ── GRAPH PERSISTENCE ───────────────────────────────────────── */
+const GRAPH_KEY='rnodes_graph';
+let graphSaveTimer=null,graphReady=false;
+function scheduleSaveGraph(){if(!graphReady)return;clearTimeout(graphSaveTimer);graphSaveTimer=setTimeout(saveGraph,600);}
+function nodeFieldValues(id){
+  const el=document.getElementById(id);const o={};if(!el)return o;
+  el.querySelectorAll('input[id],textarea[id],select[id]').forEach(f=>{
+    if(f.type==='file')return;
+    if(f.id.indexOf(id+'-')!==0)return;
+    const k=f.id.slice(id.length+1);
+    o[k]=(f.type==='checkbox')?!!f.checked:f.value;
+  });
+  return o;
+}
+function serializeGraph(){
+  const out={v:1,nodeCount,transform:{x:transform.x,y:transform.y,scale:transform.scale},nodes:[],
+    connections:connections.filter(c=>!c._temp).map(c=>({fromNode:c.fromNode,fromPort:c.fromPort,toNode:c.toNode,toPort:c.toPort}))};
+  Object.keys(nodes).forEach(id=>{
+    const n=nodes[id];
+    const rec={id,type:n.type,x:n.x,y:n.y,fields:nodeFieldValues(id)};
+    if(n.chips)rec.chips=n.chips;
+    if(n.chipSet)rec.chipSet=n.chipSet;
+    if(n.seedLocked)rec.seedLocked=true;
+    if(modelRefPorts[id]&&modelRefPorts[id].length)rec.refPorts=modelRefPorts[id].map(p=>({portId:p.portId,slotIdx:p.slotIdx,weight:p.weight}));
+    if(queuePorts[id]&&queuePorts[id].length)rec.queuePorts=queuePorts[id].map(p=>({portId:p.portId}));
+    if(n.resultUrl&&n.resultUrl.length<2000)rec.resultUrl=n.resultUrl;
+    if(n.type==='ref'){const im=document.getElementById(id+'-img');if(im&&im.src)rec.img=im.src;}
+    out.nodes.push(rec);
+  });
+  return out;
+}
+function saveGraph(){
+  let g;try{g=serializeGraph();}catch(e){return;}
+  try{localStorage.setItem(GRAPH_KEY,JSON.stringify(g));return;}catch(e){}
+  try{g.nodes.forEach(n=>{delete n.img;});localStorage.setItem(GRAPH_KEY,JSON.stringify(g));}
+  catch(e){try{localStorage.removeItem(GRAPH_KEY);}catch(e2){}}
+}
+function restoreGraph(){
+  let g=null;
+  try{g=JSON.parse(localStorage.getItem(GRAPH_KEY)||'null');}catch(e){g=null;}
+  if(!g||!Array.isArray(g.nodes)||!g.nodes.length)return false;
+  Object.keys(nodes).forEach(id=>removeNode(id));
+  connections.length=0;
+  nodeCount=g.nodeCount||0;
+  g.nodes.forEach(rec=>{try{
+    if(!rec||!rec.type)return;
+    addNode(rec.type,rec.x,rec.y,rec.id);
+    const n=nodes[rec.id];if(!n)return;
+    if(rec.chips)n.chips=rec.chips;
+    if(rec.chipSet)n.chipSet=rec.chipSet;
+    if(rec.seedLocked)n.seedLocked=true;
+    if(rec.resultUrl)n.resultUrl=rec.resultUrl;
+    if(rec.refPorts&&rec.refPorts.length){modelRefPorts[rec.id]=rec.refPorts.map(p=>({portId:p.portId,slotIdx:p.slotIdx,weight:p.weight}));renderRefPorts(rec.id);}
+    if(rec.queuePorts&&rec.queuePorts.length){queuePorts[rec.id]=rec.queuePorts.map(p=>({portId:p.portId}));renderQueueList(rec.id);}
+  }catch(e){}});
+  g.nodes.forEach(rec=>{try{
+    if(!nodes[rec.id])return;
+    Object.keys(rec.fields||{}).forEach(k=>{
+      const f=document.getElementById(rec.id+'-'+k);if(!f)return;
+      if(f.type==='checkbox')f.checked=!!rec.fields[k];else f.value=rec.fields[k];
+    });
+    if(rec.type==='chips'){
+      const sel=document.getElementById(rec.id+'-chipsetsel');const sid=chipSetId(rec.id);
+      if(sel)sel.value=sid;
+      const t=document.getElementById(rec.id+'-title');if(t)t.textContent='Chips · '+CHIP_SETS[sid].label;
+      renderChips(rec.id);
+    }
+    if(rec.type==='assistant'){onAssistantLLMChange(rec.id);
+      const mf=rec.fields&&rec.fields.model;const ms=document.getElementById(rec.id+'-model');if(mf&&ms)ms.value=mf;}
+    if(rec.type==='ref'&&rec.img&&typeof loadRefFromUrl==='function')loadRefFromUrl(rec.id,rec.img);
+    if(/^model-/.test(rec.type)){
+      if(rec.fields&&rec.fields.ratio)updateOutputRatio(rec.id,rec.fields.ratio);
+      if(rec.resultUrl){const im=document.getElementById(rec.id+'-img'),ph=document.getElementById(rec.id+'-ph');
+        if(im){im.src=rec.resultUrl;im.style.display='block';}if(ph)ph.style.display='none';}
+    }
+  }catch(e){}});
+  (g.connections||[]).forEach(c=>{if(nodes[c.fromNode]&&nodes[c.toNode])connections.push(c);});
+  if(g.transform){transform.x=g.transform.x;transform.y=g.transform.y;transform.scale=g.transform.scale||1;applyTransform();}
+  drawWires();
+  return true;
+}
+function defaultGraph(){
+  const p=addNode('prompt',70,60),m=addNode('model-flux',340,60);
+  connections.push({fromNode:p,fromPort:'prompt',toNode:m,toPort:'prompt'});
+  setTimeout(()=>{updateOutputRatio(m,'1:1');drawWires();},80);
+}
+function resetCanvas(){
+  if(!confirm('Clear the canvas and start fresh?\n\nThe saved layout is deleted. History, prompt shelf and API keys are kept.'))return;
+  graphReady=false;clearTimeout(graphSaveTimer);
+  try{localStorage.removeItem(GRAPH_KEY);}catch(e){}
+  Object.keys(nodes).forEach(id=>removeNode(id));
+  connections.length=0;nodeCount=0;selectedNodes.clear();selectedConns.clear();
+  transform.x=0;transform.y=0;transform.scale=1;applyTransform();
+  defaultGraph();
+  setTimeout(()=>{graphReady=true;saveGraph();},200);
+  document.getElementById('options-dropdown')?.classList.remove('open');
+}
+// catch-all: drawWires runs after every move, wire change, add and delete
+const _drawWiresBase=drawWires;
+drawWires=function(){_drawWiresBase.apply(this,arguments);scheduleSaveGraph();};
+nodesLayer.addEventListener('input',scheduleSaveGraph);
+nodesLayer.addEventListener('change',scheduleSaveGraph);
+window.addEventListener('beforeunload',()=>{if(graphReady){clearTimeout(graphSaveTimer);saveGraph();}});
+
 // Load & render persisted data on load
 loadShelf();
 renderShelf();
 renderRepo();
 
-setTimeout(()=>{const p=addNode('prompt',70,60);const m=addNode('model-flux',340,60);connections.push({fromNode:p,fromPort:'prompt',toNode:m,toPort:'prompt'});setTimeout(()=>{updateOutputRatio(m,'1:1');drawWires();},80);},150);
+setTimeout(()=>{
+  let ok=false;
+  try{ok=restoreGraph();}catch(e){ok=false;}
+  if(!ok)defaultGraph();
+  setTimeout(()=>{graphReady=true;},400);
+},150);
 </script>
 </body>
 </html>
